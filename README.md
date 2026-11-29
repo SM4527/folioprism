@@ -57,7 +57,7 @@ Requires Docker (on Windows, run the scripts from Git Bash or WSL). There are tw
 | Banner | Yellow "Sample data" | Small blue "Personal" badge |
 | Database volume | `folioprism_pgdata` | `folioprism_personal_pgdata` |
 
-Create the shared network once before the first start: `docker network create prism` (other Prism apps, such as SignalPrism, join it to read holdings). The start scripts create it if it is missing.
+Create the shared network once before the first start: `docker network create prism` (other Prism apps, such as [SignalPrism](https://github.com/SM4527/signalprism), join it to read holdings). The start scripts create it if it is missing.
 
 ```bash
 ./scripts/start.sh                          # build + start, then open http://localhost:8420
@@ -106,7 +106,7 @@ Provider settings change over time; check them against each provider's current d
 
 ### Fully local alternative
 
-To ask questions without anything leaving your machine, use [Prism MCP](https://github.com/SM4527/prism-mcp) with a local model in LM Studio. It reads FolioPrism's API on localhost and returns percentages only by default.
+To ask questions without anything leaving your machine, use [Prism MCP](https://github.com/SM4527/prism-mcp) with a local model in LM Studio, or generate scheduled weekly Markdown briefs with [PrismBrief](https://github.com/SM4527/prismbrief). Both read FolioPrism's API on localhost and use percentages only by default.
 
 ## Refresh fund holdings
 
