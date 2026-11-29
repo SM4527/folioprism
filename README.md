@@ -29,7 +29,18 @@ Single user, single portfolio, no account. Data stays on your machine.
 
 </details>
 
+## Disclaimer
+
 FolioPrism is a personal analysis tool, not investment advice. Market data comes from unofficial Yahoo Finance and Google Finance sources and may be delayed or wrong; fund holdings come from public SEC N-PORT filings.
+
+```mermaid
+flowchart LR
+    YF["Yahoo / Google Finance"] --> FP["FolioPrism (Next.js + Postgres)"]
+    SEC["SEC N-PORT Filings"] --> FP
+    FP --> UI["Prism View & Stock Intersection"]
+    FP -.->|"Optional"| LLM["Groq / OpenRouter"]
+    FP -->|"Shared prism network"| EXT["SignalPrism & prism-mcp"]
+```
 
 ## Run and stop
 
