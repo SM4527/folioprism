@@ -13,7 +13,7 @@ export function sourceLabel(item: CoverageItem): string {
   if (!item.sourceUrl) return 'Curated';
   const host = new URL(item.sourceUrl).hostname;
   if (host === 'sec.gov' || host.endsWith('.sec.gov')) return 'SEC N-PORT';
-  if (host.includes('yahoo.com')) return 'Yahoo top 10';
+  if (host === 'yahoo.com' || host.endsWith('.yahoo.com')) return 'Yahoo top 10';
   return 'Issuer file';
 }
 
