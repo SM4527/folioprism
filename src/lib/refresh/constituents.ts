@@ -66,6 +66,7 @@ export function toConstituents(
 /** True when the kept full-list snapshot is newer than the new list (Yahoo stubs and unsourced entries never block). */
 export function keptSnapshotBlocks(kept: { holdingsSource?: string; holdingsAsOf?: string }, newAsOf: string): boolean {
   if (!kept.holdingsSource || !kept.holdingsAsOf) return false;
-  if (new URL(kept.holdingsSource).hostname.includes('yahoo.com')) return false;
+  const host = new URL(kept.holdingsSource).hostname;
+  if (host === 'yahoo.com' || host.endsWith('.yahoo.com')) return false;
   return newAsOf.slice(0, 10) < kept.holdingsAsOf.slice(0, 10);
 }
