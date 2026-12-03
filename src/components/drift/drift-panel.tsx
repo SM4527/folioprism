@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { CAPTION, FIG, GT_CELL, GT_HEAD, GT_ROW } from '@/components/styles';
 import type { DriftResult } from '@/lib/engine/drift';
-import { bandText, pctText, REASONS } from '@/lib/drift-labels';
+import { bandText, pctText, reasonText } from '@/lib/drift-labels';
 import type { DriftData } from '@/components/drift/use-drift';
 
 function StatusBadge({ rule }: { rule: DriftResult }) {
@@ -37,8 +37,8 @@ function Subjects({ rule }: { rule: DriftResult }) {
   );
 }
 
-function RuleRow({ rule }: { rule: DriftResult }) {
-  const detail = rule.reason ? REASONS[rule.reason] : null;
+function RuleRow({ rule, coveragePct }: { rule: DriftResult; coveragePct: string | null }) {
+  const detail = rule.reason ? reasonText(rule.reason, coveragePct) : null;
   return (
     <TableRow className={`${GT_ROW} h-auto align-top`}>
       <TableCell className={`${GT_CELL} py-1.5`}>
@@ -103,7 +103,7 @@ export function DriftPanel({ drift }: { drift: DriftData | null }) {
         </TableHeader>
         <TableBody>
           {rules.map((r) => (
-            <RuleRow key={r.id} rule={r} />
+            <RuleRow key={r.id} rule={r} coveragePct={drift.coveragePct} />
           ))}
         </TableBody>
       </Table>

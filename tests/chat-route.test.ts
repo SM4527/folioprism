@@ -23,7 +23,7 @@ const analysis: Analysis = {
         children: [{ sourceTicker: 'AAPL', sourceName: 'Direct Holding', fundWeightPct: '100.00', portfolioPct: '10.0000', portfolioPctDisplay: '10.00', valueCents: '100000' }],
       },
     ],
-    coverage: { lookThroughPct: '100.0000', otherPct: '0.0000', fundCoveredPct: null, fundOtherPct: null, items: [] },
+    coverage: { lookThroughPct: '100.0000', otherPct: '0.0000', fundCoveredPct: null, fundOtherPct: null, equityLookThroughPct: '100.0000', items: [] },
   },
   prismView: {} as Analysis['prismView'],
 };

@@ -6,7 +6,8 @@ import type { DriftResult } from '@/lib/engine/drift';
 export interface DriftData {
   asOf: string;
   priceTime: string | null;
-  coveragePct: string;
+  /** Equity look-through coverage; null when no stocks are held. */
+  coveragePct: string | null;
   bandMode: 'absolute' | 'relative';
   rules: DriftResult[];
 }

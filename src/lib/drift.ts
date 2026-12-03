@@ -11,7 +11,7 @@ export async function runDrift(now = new Date()) {
   return {
     asOf: now.toISOString(),
     priceTime: analysis.summary.asOf,
-    coveragePct: analysis.intersection.coverage.lookThroughPct,
+    coveragePct: analysis.intersection.coverage.equityLookThroughPct,
     bandMode: settings.bandMode,
     rules: results,
   };

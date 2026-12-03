@@ -68,6 +68,11 @@ export interface AnalysisCoverage {
   otherPct: string;
   fundCoveredPct: string | null;
   fundOtherPct: string | null;
+  /**
+   * Look-through-covered stock exposure as a share of stock exposure (direct stocks plus each fund's equity part), so
+   * cash and bonds do not lower it; null when there is no stock exposure. A fund with an unknown equity share counts in full.
+   */
+  equityLookThroughPct: string | null;
   items: CoverageItem[];
 }
 
@@ -148,6 +153,23 @@ function fundCoverage(result: IntersectionResult, resolved: ResolvedHolding[]): 
   return covered.div(total).toFixed(4, Decimal.ROUND_HALF_EVEN);
 }
 
+/** Covered stock exposure over stock exposure, 4dp half-even and capped at 100; null without stock exposure. */
+function equityCoverage(result: IntersectionResult, resolved: ResolvedHolding[], funds: Record<string, FundHoldings>): string | null {
+  const stockCents = Decimal.sum(
+    0,
+    ...resolved.map((r) => {
+      const value = new Decimal(r.valueCents.toString());
+      if (r.kind === 'STOCK') return value;
+      if (r.kind !== 'FUND') return 0;
+      const equity = funds[r.ticker]?.aggregates?.equityPct;
+      return equity == null ? value : value.times(equity).div(100);
+    }),
+  );
+  if (stockCents.isZero()) return null;
+  const covered = result.coverage.lookThroughPct.div(100).times(result.totalCents.toString());
+  return Decimal.min(100, covered.div(stockCents).times(100)).toFixed(4, Decimal.ROUND_HALF_EVEN);
+}
+
 /** Engine coverage plus direct stocks at 100%, built here so the engine stays unchanged (D-16). */
 function coverageOf(
   result: IntersectionResult,
@@ -187,6 +209,7 @@ function coverageOf(
     otherPct: result.coverage.otherPct.toFixed(4),
     fundCoveredPct,
     fundOtherPct: fundCoveredPct === null ? null : new Decimal(100).minus(fundCoveredPct).toFixed(4),
+    equityLookThroughPct: equityCoverage(result, resolved, funds),
     items: [...fundItems, ...directItems],
   };
 }

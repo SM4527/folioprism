@@ -112,7 +112,7 @@ To ask questions without anything leaving your machine, use [Prism MCP](https://
 
 The Targets tab holds your targets and limits: asset class targets with a band, a single-stock cap, sector caps (as a share of stocks) and a top-10 cap. The Drift panel above the tabs shows each rule's target, actual, band and status, and collapses to one line when every rule is in range. The sample stack seeds a rule set with one deliberately breached rule.
 
-`GET /api/drift` returns `{ asOf, priceTime, coveragePct, bandMode, rules }`, percentages only and loopback only. A single-stock cap sees only the top 50 look-through rows. Rules report `unknown` when prices are more than 2 business days old, and sector and single-stock rules also when look-through coverage is below the threshold.
+`GET /api/drift` returns `{ asOf, priceTime, coveragePct, bandMode, rules }`, percentages only and loopback only. A single-stock cap sees only the top 50 look-through rows. Rules report `unknown` when prices are more than 2 business days old, and sector and single-stock rules also when equity look-through coverage (covered stock exposure over stock exposure, so cash and bonds don't count against it) is below the threshold. `coveragePct` in the response is that number.
 
 `GET /api/drift` updates stored drift status (derived state only; no user data changes).
 

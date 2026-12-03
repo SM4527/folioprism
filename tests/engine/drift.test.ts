@@ -12,13 +12,13 @@ const leaves = Object.fromEntries(SECTORS.map((k) => [k, '0.0000'])) as Record<S
 leaves.technology = '25.0000';
 leaves.healthcare = '10.0000';
 
-function input(over: Partial<{ asOf: string | null; coverage: string; rows: [string, string][]; usStock: string; sectors: boolean }> = {}): DriftInput {
+function input(over: Partial<{ asOf: string | null; coverage: string | null; rows: [string, string][]; usStock: string; sectors: boolean }> = {}): DriftInput {
   const rows = over.rows ?? [['ACME', '4.0000'], ['BOLT', '3.0000']];
   return {
     summary: { asOf: over.asOf === undefined ? FRESH : over.asOf },
     intersection: {
       rows: rows.map(([ticker, portfolioPct]) => ({ ticker, portfolioPct })),
-      coverage: { lookThroughPct: over.coverage ?? '97.0000' },
+      coverage: { equityLookThroughPct: over.coverage === undefined ? '97.0000' : over.coverage },
     },
     prismView: {
       allocation: { portfolio: { ...allocation, usStock: over.usStock ?? allocation.usStock } },
@@ -220,6 +220,16 @@ describe('unknown', () => {
       ['ok', null],
       ['unknown', 'low_coverage'],
       ['unknown', 'low_coverage'],
+      ['ok', null],
+    ]);
+  });
+
+  it('without stock exposure, single-stock and sector rules are no_data, not low_coverage', () => {
+    const results = run(input({ coverage: null }), [asset(5), stock(5), sector(20), top10(50)]);
+    expect(results.map((r) => [r.status, r.reason])).toEqual([
+      ['ok', null],
+      ['unknown', 'no_data'],
+      ['unknown', 'no_data'],
       ['ok', null],
     ]);
   });

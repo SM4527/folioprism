@@ -18,14 +18,16 @@ export function evaluateDrift(
   now: Date,
 ): DriftResult[] {
   const stale = isStale(input.summary.asOf, now);
-  const lowCoverage = new Decimal(input.intersection.coverage.lookThroughPct).lt(settings.coverageThreshold);
+  const coverage = input.intersection.coverage.equityLookThroughPct;
+  const lowCoverage = coverage !== null && new Decimal(coverage).lt(settings.coverageThreshold);
 
   return rules.map((rule) => {
     const band = bandOf(rule, settings);
     const m = stale ? null : measure(rule, input);
     let reason: UnknownReason | null = null;
     if (stale) reason = 'stale_prices';
-    else if (lowCoverage && usesCoverage(rule)) reason = 'low_coverage';
+    else if (usesCoverage(rule) && coverage === null) reason = 'no_data';
+    else if (usesCoverage(rule) && lowCoverage) reason = 'low_coverage';
     else if (!m) reason = 'no_data';
 
     const known = reason === null && m !== null;

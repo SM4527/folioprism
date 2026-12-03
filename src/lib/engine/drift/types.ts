@@ -19,7 +19,7 @@ export const DriftSettings = z.object({
   bandMode: z.enum(['absolute', 'relative']).default('absolute'),
   /** Percentage points inside the band a breached rule must be back before it counts as recovered. */
   recoveryMargin: z.number().min(0).default(0.5),
-  /** Look-through coverage (%) below which single-stock and sector rules are unknown. */
+  /** Equity look-through coverage (%) below which single-stock and sector rules are unknown. */
   coverageThreshold: z.number().min(0).max(100).default(80),
 });
 export type DriftSettings = z.infer<typeof DriftSettings>;
@@ -72,7 +72,8 @@ export interface DriftInput {
   summary: { asOf: string | null };
   intersection: {
     rows: { ticker: string; portfolioPct: string }[];
-    coverage: { lookThroughPct: string };
+    /** Covered stock exposure over stock exposure; null when the portfolio holds no stocks. */
+    coverage: { equityLookThroughPct: string | null };
   };
   prismView: {
     allocation: { portfolio: Record<AllocationKey, string> };

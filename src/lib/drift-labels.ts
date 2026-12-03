@@ -17,9 +17,20 @@ export const ASSET_CLASSES = [
 
 export const REASONS: Record<string, string> = {
   stale_prices: 'Prices are more than 2 business days old',
-  low_coverage: 'Look-through coverage is below the threshold',
+  low_coverage: 'Equity look-through coverage is below the threshold',
   no_data: 'No data for this rule',
 };
+
+/** The reason line for an unknown rule; the equity look-through coverage is named with its value. */
+export function reasonText(reason: string, coveragePct: string | null): string {
+  if (reason === 'low_coverage' && coveragePct !== null) {
+    return `Equity look-through coverage is ${pct2(coveragePct)}%, below the threshold`;
+  }
+  if (reason === 'no_data' && coveragePct === null) return 'No stocks held: equity look-through coverage is not defined';
+  return REASONS[reason];
+}
+
+const pct2 = (s: string) => Number(s).toFixed(2);
 
 const pp = (s: string) => Number(s).toFixed(2);
 

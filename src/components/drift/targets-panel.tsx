@@ -162,7 +162,7 @@ function SettingsForm({ drift, onSaved }: { drift: DriftData | null; onSaved: ()
         <Input inputMode="decimal" value={margin} onChange={(e) => setMargin(e.target.value)} className={FIELD} />
       </label>
       <label className="flex items-center gap-2 text-[13px]">
-        <span className={LABEL}>Min coverage (%)</span>
+        <span className={LABEL}>Min equity look-through coverage (%)</span>
         <Input inputMode="decimal" value={coverage} onChange={(e) => setCoverage(e.target.value)} className={FIELD} />
       </label>
       <Button variant="outline" onClick={save} className="h-8 rounded-[5px] text-[13px]">

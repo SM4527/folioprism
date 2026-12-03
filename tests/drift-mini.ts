@@ -6,7 +6,7 @@ export const miniAnalysis = {
       { ticker: 'ACME', portfolioPct: '12.0000' },
       { ticker: 'BOLT', portfolioPct: '3.0000' },
     ],
-    coverage: { lookThroughPct: '95.0000' },
+    coverage: { equityLookThroughPct: '95.0000' },
   },
   prismView: {
     allocation: { portfolio: { cash: '0', usStock: '80', nonUsStock: '10', bond: '10', other: '0' } },
