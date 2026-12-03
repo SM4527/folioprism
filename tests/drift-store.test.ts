@@ -10,7 +10,7 @@ vi.mock('../src/lib/load-analysis', () => ({ loadAnalysis: async () => analysis.
 
 const { editData, persistStatuses } = await import('../src/lib/drift-store');
 const { runDrift } = await import('../src/lib/drift');
-const { SAMPLE_NOW, sampleAnalysis } = await import('./drift-sample');
+const { MINI_NOW, miniAnalysis } = await import('./drift-mini');
 
 const row = { id: 1, type: 'single_stock', label: 'Cap', assetClass: null, sector: null, value: '10', width: '0', previousStatus: 'breached' };
 const result = (status: string) => ({ id: 1, status }) as never;
@@ -37,7 +37,7 @@ describe('persistStatuses', () => {
 
 describe('runDrift', () => {
   it('keeps a stored breached when every rule goes unknown on stale prices', async () => {
-    analysis.current = sampleAnalysis();
+    analysis.current = miniAnalysis;
     prisma.driftRule.findMany.mockResolvedValue([row]);
     const out = await runDrift(new Date('2026-12-02T15:00:00Z'));
     expect(out.rules[0].status).toBe('unknown');
@@ -45,14 +45,14 @@ describe('runDrift', () => {
   });
 
   it('stores a new breach once and not again on the next run', async () => {
-    analysis.current = sampleAnalysis();
+    analysis.current = miniAnalysis;
     prisma.driftRule.findMany.mockResolvedValue([{ ...row, previousStatus: null }]);
-    const out = await runDrift(SAMPLE_NOW);
+    const out = await runDrift(MINI_NOW);
     expect(out.rules[0].status).toBe('breached');
     expect(prisma.driftRule.update).toHaveBeenCalledWith({ where: { id: 1 }, data: { previousStatus: 'breached' } });
     prisma.driftRule.update.mockClear();
     prisma.driftRule.findMany.mockResolvedValue([row]);
-    await runDrift(SAMPLE_NOW);
+    await runDrift(MINI_NOW);
     expect(prisma.driftRule.update).not.toHaveBeenCalled();
   });
 });

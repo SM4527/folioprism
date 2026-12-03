@@ -13,7 +13,7 @@ const drift = await import('../src/app/api/drift/route');
 const rules = await import('../src/app/api/drift/rules/route');
 const rule = await import('../src/app/api/drift/rules/[id]/route');
 const settings = await import('../src/app/api/drift/settings/route');
-const { sampleAnalysis } = await import('./drift-sample');
+const { miniAnalysis } = await import('./drift-mini');
 
 const HOST = { host: 'localhost:8420' };
 const json = { ...HOST, 'content-type': 'application/json' };
@@ -31,7 +31,7 @@ beforeEach(() => {
 
 describe('GET /api/drift', () => {
   it('returns asOf, priceTime, coveragePct, bandMode and percentage-only rules', async () => {
-    analysis.current = sampleAnalysis();
+    analysis.current = miniAnalysis;
     prisma.driftRule.findMany.mockResolvedValue([stored]);
     const body = await (await drift.GET(req('GET', undefined, HOST))).json();
     expect(Object.keys(body).sort()).toEqual(['asOf', 'bandMode', 'coveragePct', 'priceTime', 'rules']);
