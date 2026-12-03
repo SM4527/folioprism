@@ -45,6 +45,9 @@ function card(page: Page, title: string) {
   return page.locator('section', { has: page.getByRole('heading', { name: title, exact: true }) });
 }
 
+await page.getByRole('heading', { name: 'Drift', exact: true }).waitFor();
+await shootElement('drift-panel', card(page, 'Drift'));
+
 await page.getByRole('tab', { name: 'Prism View' }).click();
 await page.getByText('Weighted expense ratio').waitFor();
 await shootElement('prism-view-overview', page.getByRole('tabpanel'));

@@ -8,6 +8,7 @@ A self-hosted portfolio web app. Enter your stocks, ETFs and mutual funds; Folio
 
 - **Prism View**, a portfolio look-through — asset allocation, 11 sectors in 3 super-sectors, world regions, 3x3 style box (calculated from holdings), valuation metrics, expense ratio, and bonds, all vs a benchmark (SPY, VTI or AGG).
 - **Stock Intersection** — the Top 50 underlying stocks with % of portfolio and $ value, each expandable into the funds it comes from. Child rows always sum exactly to the parent: all aggregation uses `decimal.js` exact decimal arithmetic, so there is no floating-point drift across overlapping funds.
+- **Drift alerts** — your own targets and limits, checked against the look-through numbers (see [Drift alerts](#drift-alerts)).
 - **AI chat (optional)** — ask questions like "what is my top 10 stock concentration?", answered from the current analysis.
 
 Single user, single portfolio, no account. Data stays on your machine.
@@ -28,6 +29,31 @@ Single user, single portfolio, no account. Data stays on your machine.
 ![Bond analysis](docs/screenshots/bonds.png)
 
 </details>
+
+## Drift alerts
+
+Set your own targets and limits in the **Targets** tab, and the **Drift** panel above the tabs shows each rule's target, actual, band and status. It collapses to one line when every rule is in range and opens when any rule is breached, recovering or unknown.
+
+![Drift panel with one breached rule, sample portfolio](docs/screenshots/drift-panel.png)
+
+| Rule | Measured on |
+|---|---|
+| Asset class target with a band | Prism View asset allocation, % of the portfolio |
+| Single-stock cap | Look-through weight of the largest stock, share classes merged (GOOGL and GOOG count once) |
+| Top-10 cap | Combined look-through weight of the ten largest stocks, share classes merged |
+| Sector cap | Prism View sectors, as % of stocks (not of the whole portfolio) |
+
+- **Bands:** the band is added on top of a cap. A 5% cap with a band of 5 alerts at 10%; use band 0 for a hard cap. By default the band is in percentage points; a setting switches all rules to a percent of the target. A breached rule counts as recovered only once it is back inside by the recovery margin (default 0.5 points), so a value on the edge does not flip back and forth.
+- **When the numbers are not trusted**, a rule reports `unknown` with the reason instead of a status:
+  - `stale_prices`: prices are more than 2 business days old (all rules).
+  - `low_coverage`: equity look-through coverage is below the threshold (default 80%; sector and single-stock rules). It is covered stock exposure over stock exposure, so cash and bonds do not lower it.
+  - `no_data`: the analysis has nothing for the rule, such as sector rules with no stocks held.
+- A single-stock cap sees only the top 50 look-through rows, which is where anything near a cap sits.
+- The sample stack seeds a rule set with one deliberately breached rule. Your personal stack starts with none.
+
+`GET /api/drift` returns `{ asOf, priceTime, coveragePct, bandMode, rules }` (percentages only, no dollar amounts, loopback only). It updates stored drift status (derived state only; no user data changes).
+
+Push alerts: planned, via [PrismBrief](https://github.com/SM4527/prismbrief) and [prism-mcp](https://github.com/SM4527/prism-mcp) (in progress).
 
 ## Disclaimer
 
@@ -107,14 +133,6 @@ Provider settings change over time; check them against each provider's current d
 ### Fully local alternative
 
 To ask questions without anything leaving your machine, use [Prism MCP](https://github.com/SM4527/prism-mcp) with a local model in LM Studio, or generate scheduled weekly Markdown briefs with [PrismBrief](https://github.com/SM4527/prismbrief). Both read FolioPrism's API on localhost and use percentages only by default.
-
-## Drift rules
-
-The Targets tab holds your targets and limits: asset class targets with a band, a single-stock cap, sector caps (as a share of stocks) and a top-10 cap. The Drift panel above the tabs shows each rule's target, actual, band and status, and collapses to one line when every rule is in range. The sample stack seeds a rule set with one deliberately breached rule.
-
-`GET /api/drift` returns `{ asOf, priceTime, coveragePct, bandMode, rules }`, percentages only and loopback only. A single-stock cap sees only the top 50 look-through rows. Rules report `unknown` when prices are more than 2 business days old, and sector and single-stock rules also when equity look-through coverage (covered stock exposure over stock exposure, so cash and bonds don't count against it) is below the threshold. `coveragePct` in the response is that number.
-
-`GET /api/drift` updates stored drift status (derived state only; no user data changes).
 
 ## Refresh fund holdings
 

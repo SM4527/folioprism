@@ -5,6 +5,15 @@
 - Follow-up: test that uploaded holdings change the style box (needs DB-backed test).
 - Read issuer .xlsx holdings files so SPY can use its daily full list (replaces --allow-older for SPY).
 
+## 1.4.0
+
+- Drift alerts: set targets and limits (asset class targets with bands; single-stock, sector and top-10 caps) and see them in the new Drift panel above the tabs and the Targets tab. Single-stock and top-10 rules use look-through weights with share classes merged; sector caps are % of stocks. A cap's band is added on top of the cap (band 0 for a hard cap).
+- `GET /api/drift` returns each rule's target, actual, band and status, percentages only and loopback only. It updates stored drift status (derived state only; no user data changes).
+- Rules report `unknown` on prices more than 2 business days old, on low equity look-through coverage (default threshold 80%), or when there is no data. The analysis has a new `equityLookThroughPct` (covered stock exposure over stock exposure), so cash and bonds do not count against coverage.
+- The sample stack seeds a rule set with one deliberately breached rule; `npm run shots` also captures the Drift panel.
+- Two new migrations (`drift_rules` and `drift_settings`, then the coverage default). Back up the personal database before upgrading it: `./scripts/personal-backup.sh`.
+- Also since 1.3.0: CI workflow, shared prism network and restart policy in the compose files, SECURITY.md, and code-scanning fixes.
+
 ## 1.3.0
 
 - Style boxes are calculated from each fund's holdings (market cap, P/E, P/B and dividend yield), not stored; funds with under 60% of holdings classified show a labeled one-cell estimate.
