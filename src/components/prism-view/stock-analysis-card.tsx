@@ -8,7 +8,7 @@ import { GroupTable, type GroupColumn, type GroupRow } from '@/components/prism-
 import { REGION_GROUP_LABEL, RegionStrip, SUB_REGION_LABEL } from '@/components/prism-view/region-strip';
 import { SectorTriangle } from '@/components/prism-view/sector-triangle';
 
-const SECTOR_LABEL: Record<SectorKey, string> = {
+export const SECTOR_LABEL: Record<SectorKey, string> = {
   basicMaterials: 'Basic Materials',
   consumerCyclical: 'Consumer Cyclical',
   financialServices: 'Financial Services',

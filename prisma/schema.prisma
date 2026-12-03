@@ -53,3 +53,45 @@ model FundHoldingsImport {
   holdingsAsOf DateTime @db.Date
   asOfFromFile Boolean
 }
+
+enum DriftRuleType {
+  asset_class
+  single_stock
+  sector
+  top10
+}
+
+enum DriftStored {
+  ok
+  breached
+}
+
+enum BandMode {
+  absolute
+  relative
+}
+
+/// A portfolio target or limit. `value` is the target for asset_class and the cap for the other types, in percent.
+model DriftRule {
+  id             Int           @id @default(autoincrement())
+  type           DriftRuleType
+  label          String
+  assetClass     String?
+  sector         String?
+  value          Decimal       @db.Decimal(7, 4)
+  width          Decimal       @default(0) @db.Decimal(7, 4)
+  /// Last evaluated ok or breached; unknown is never stored.
+  previousStatus DriftStored?
+
+  @@map("drift_rules")
+}
+
+/// One row (id 1). Its existence also marks the sample rules as seeded.
+model DriftSettings {
+  id                Int      @id @default(1)
+  bandMode          BandMode @default(absolute)
+  recoveryMargin    Decimal  @default(0.5) @db.Decimal(7, 4)
+  coverageThreshold Decimal  @default(90) @db.Decimal(7, 4)
+
+  @@map("drift_settings")
+}

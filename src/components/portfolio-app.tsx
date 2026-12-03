@@ -10,6 +10,9 @@ import { CsvImport, type ImportResult } from '@/components/holdings/csv-import';
 import { useAnalysis } from '@/components/use-analysis';
 import { PortfolioTabs } from '@/components/portfolio-tabs';
 import { IntersectionPanel } from '@/components/intersection/intersection-panel';
+import { useDrift } from '@/components/drift/use-drift';
+import { DriftPanel } from '@/components/drift/drift-panel';
+import { TargetsPanel } from '@/components/drift/targets-panel';
 import { PrismViewOverview } from '@/components/prism-view/prism-view-overview';
 import { ChatPanel, ChatToggle } from '@/components/chat/chat-panel';
 
@@ -64,6 +67,7 @@ export function PortfolioApp({ portfolio, initialHoldings, chatEnabled }: Portfo
       lines: <p>Could not refresh prices and holdings. Check that the app is running, then try again.</p>,
     }),
   );
+  const { drift, refresh: refreshDrift } = useDrift(analysis);
   const busy = loading && analysis !== null;
 
   useEffect(() => {
@@ -177,6 +181,8 @@ export function PortfolioApp({ portfolio, initialHoldings, chatEnabled }: Portfo
         />
         <PortfolioTabs
           updating={busy}
+          drift={<DriftPanel drift={drift} />}
+          targets={<TargetsPanel drift={drift} onChanged={refreshDrift} />}
           prismView={
             <PrismViewOverview
               analysis={analysis}
