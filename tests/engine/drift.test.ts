@@ -125,9 +125,9 @@ describe('single-stock rule', () => {
     expect(r.status).toBe('breached');
     expect(r.actual).toBe('7.2000');
     expect(r.subjects).toEqual([
-      { ticker: 'ACME', pct: '7.2000' },
-      { ticker: 'DUNE', pct: '6.0000' },
-      { ticker: 'BOLT', pct: '5.5000' },
+      { ticker: 'ACME', pct: '7.2000', overCap: true },
+      { ticker: 'DUNE', pct: '6.0000', overCap: true },
+      { ticker: 'BOLT', pct: '5.5000', overCap: true },
     ]);
     expect(r.recovering).toBe(false);
   });
@@ -136,7 +136,16 @@ describe('single-stock rule', () => {
     const rows: [string, string][] = [['ACME', '4.8000'], ['BOLT', '4.0000']];
     const r = one(input({ rows }), [stock(5)], settings(), { 2: 'breached' });
     expect([r.status, r.recovering]).toEqual(['breached', true]);
-    expect(r.subjects).toEqual([{ ticker: 'ACME', pct: '4.8000' }]);
+    expect(r.subjects).toEqual([{ ticker: 'ACME', pct: '4.8000', overCap: false }]);
+  });
+
+  it('marks margin-zone tickers apart from those over the cap', () => {
+    const rows: [string, string][] = [['ACME', '5.2000'], ['BOLT', '4.8000'], ['CORE', '4.0000']];
+    const r = one(input({ rows }), [stock(5)], settings(), { 2: 'breached' });
+    expect(r.subjects).toEqual([
+      { ticker: 'ACME', pct: '5.2000', overCap: true },
+      { ticker: 'BOLT', pct: '4.8000', overCap: false },
+    ]);
   });
 
   it('a stock over the cap is not recovering; ok has no subjects', () => {

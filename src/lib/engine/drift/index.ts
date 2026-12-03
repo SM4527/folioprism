@@ -47,7 +47,7 @@ export function evaluateDrift(
       recoveryMargin: fmt(band.margin),
       marginClamped: band.clamped,
       recovering: known && breached && !outsideBand(m.actual, band),
-      subjects: subjects.map((s) => ({ ticker: s.ticker, pct: fmt(s.pct) })),
+      subjects: subjects.map((s) => ({ ticker: s.ticker, pct: fmt(s.pct), overCap: s.pct.gt(band.upper) })),
     };
   });
 }

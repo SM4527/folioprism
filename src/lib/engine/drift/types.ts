@@ -52,8 +52,11 @@ export const DriftResult = z.object({
   marginClamped: z.boolean(),
   /** Breached but back inside the band, waiting out the recovery margin. */
   recovering: z.boolean(),
-  /** Single-stock rules, while breached: every ticker above the recovery line (cap minus margin), largest first. */
-  subjects: z.array(z.object({ ticker: z.string(), pct: pctString })),
+  /**
+   * Single-stock rules, while breached: every ticker above the recovery line (cap minus margin), largest first.
+   * overCap is false for tickers in the margin zone, still above the recovery line but not above the cap.
+   */
+  subjects: z.array(z.object({ ticker: z.string(), pct: pctString, overCap: z.boolean() })),
 });
 export type DriftResult = z.infer<typeof DriftResult>;
 
