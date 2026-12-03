@@ -51,9 +51,7 @@ Set your own targets and limits in the **Targets** tab, and the **Drift** panel 
 - A single-stock cap sees only the top 50 look-through rows, which is where anything near a cap sits.
 - The sample stack seeds a rule set with one deliberately breached rule. Your personal stack starts with none.
 
-`GET /api/drift` returns `{ asOf, priceTime, coveragePct, bandMode, rules }` (percentages only, no dollar amounts, loopback only). It updates stored drift status (derived state only; no user data changes).
-
-Push alerts: planned, via [PrismBrief](https://github.com/SM4527/prismbrief) and [prism-mcp](https://github.com/SM4527/prism-mcp) (in progress).
+Push alerts: [prism-mcp](https://github.com/SM4527/prism-mcp) exposes drift as the `folioprism_drift` tool, and [PrismBrief](https://github.com/SM4527/prismbrief)'s daily run sends a Pushover alert when rules are breached and when they are back in range (needs FolioPrism 1.4.0+ and prism-mcp 0.4.0+).
 
 ## Disclaimer
 
@@ -65,7 +63,8 @@ flowchart LR
     SEC["SEC N-PORT Filings"] --> FP
     FP --> UI["Prism View & Stock Intersection"]
     FP -.->|"Optional"| LLM["Groq / OpenRouter"]
-    FP -->|"Shared prism network"| EXT["SignalPrism & prism-mcp"]
+    FP -->|"Shared prism network"| SP["SignalPrism (Docker)"]
+    FP -->|"Loopback 127.0.0.1"| MCP["prism-mcp (host)"]
 ```
 
 ## Run and stop
@@ -75,7 +74,7 @@ Requires Docker (on Windows, run the scripts from Git Bash or WSL). There are tw
 | | Sample stack (default) | Personal stack (optional) |
 |---|---|---|
 | Purpose | Try the app, develop, take screenshots | Your real holdings |
-| URL | http://localhost:8420 | http://localhost:8430 |
+| URL | http://127.0.0.1:8420 | http://127.0.0.1:8430 |
 | Scripts | `scripts/start.sh`, `stop.sh`, `restart.sh`, `logs.sh` | `scripts/personal-start.sh`, `personal-stop.sh`, `personal-restart.sh`, `personal-logs.sh` |
 | Compose file | `docker/docker-compose.yml` | `docker/compose.personal.yml` |
 | Starts with | Sample portfolio | Empty portfolio |
@@ -86,7 +85,7 @@ Requires Docker (on Windows, run the scripts from Git Bash or WSL). There are tw
 Create the shared network once before the first start: `docker network create prism` (other Prism apps, such as [SignalPrism](https://github.com/SM4527/signalprism), join it to read holdings). The start scripts create it if it is missing.
 
 ```bash
-./scripts/start.sh                          # build + start, then open http://localhost:8420
+./scripts/start.sh                          # build + start, then open http://127.0.0.1:8420
 ./scripts/logs.sh                           # tail app and db logs
 ./scripts/stop.sh                           # holdings are kept in the folioprism_pgdata volume
 ./scripts/restart.sh
@@ -105,7 +104,7 @@ Docker files live in `docker/`. To run compose by hand from the project root, us
 
 Put one or both keys in `.env` in the project root (it is gitignored):
 
-```
+```ini
 GROQ_API_KEY=...        # primary: Groq free tier, openai/gpt-oss-120b
 OPENROUTER_API_KEY=...  # fallback: an OpenRouter free (:free) model
 CHAT_FALLBACK=off       # off (default) or on; see below
@@ -132,7 +131,7 @@ Provider settings change over time; check them against each provider's current d
 
 ### Fully local alternative
 
-To ask questions without anything leaving your machine, use [Prism MCP](https://github.com/SM4527/prism-mcp) with a local model in LM Studio, or generate scheduled weekly Markdown briefs with [PrismBrief](https://github.com/SM4527/prismbrief). Both read FolioPrism's API on localhost and use percentages only by default.
+To ask questions without anything leaving your machine, use [Prism MCP](https://github.com/SM4527/prism-mcp) with a local model in LM Studio, or generate scheduled weekly Markdown briefs with [PrismBrief](https://github.com/SM4527/prismbrief). Both read FolioPrism's API over loopback (127.0.0.1) and use percentages only by default.
 
 ## Refresh fund holdings
 
@@ -164,7 +163,7 @@ Keep broker exports in `imports/` (gitignored). Enable the pre-push hook with `g
 
 ## Personal stack (optional)
 
-To keep real holdings apart from development, run a second, independent stack on http://localhost:8430 with its own containers (`folioprism-personal-*`) and volume (`folioprism_personal_pgdata`). It loads `data/local/` and starts with an empty portfolio instead of the sample.
+To keep real holdings apart from development, run a second, independent stack on http://127.0.0.1:8430 with its own containers (`folioprism-personal-*`) and volume (`folioprism_personal_pgdata`). It loads `data/local/` and starts with an empty portfolio instead of the sample.
 
 Before entering real holdings, enable the pre-push privacy guard once: `git config core.hooksPath .githooks` (see [Private curated data](#private-curated-data)).
 
@@ -188,6 +187,12 @@ The Yahoo and Google Finance endpoints are unofficial and may rate-limit or chan
 - **Fund missing or incomplete:** import the issuer's holdings CSV for that fund (see above), or run `./scripts/refresh-funds.sh`.
 - **Holdings without prices:** use dollar mode or the CSV import (`ticker,amount` or `ticker,shares`).
 - **Stack won't start:** `./scripts/logs.sh` (or `personal-logs.sh`); the start scripts wait about two minutes for the health check.
+
+## API / Integration
+
+`GET /api/drift` returns `{ asOf, priceTime, coveragePct, bandMode, rules }` (percentages only, no dollar amounts, loopback only). It updates stored drift status (derived state only; no user data changes).
+
+[prism-mcp](https://github.com/SM4527/prism-mcp) reads this endpoint for its `folioprism_drift` tool, and [PrismBrief](https://github.com/SM4527/prismbrief) reads it through prism-mcp.
 
 ## Develop
 
