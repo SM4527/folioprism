@@ -47,5 +47,8 @@
     "prisma@7.10.1": true,
     "@prisma/engines@7.10.1": true,
     "esbuild": false
+  },
+  "overrides": {
+    "effect": "^3.22.1"
   }
 }
