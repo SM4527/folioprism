@@ -20,7 +20,7 @@ export const DriftSettings = z.object({
   /** Percentage points inside the band a breached rule must be back before it counts as recovered. */
   recoveryMargin: z.number().min(0).default(0.5),
   /** Look-through coverage (%) below which single-stock and sector rules are unknown. */
-  coverageThreshold: z.number().min(0).max(100).default(90),
+  coverageThreshold: z.number().min(0).max(100).default(80),
 });
 export type DriftSettings = z.infer<typeof DriftSettings>;
 

@@ -21,6 +21,3 @@ export const SAMPLE_DRIFT_RULES = [
   { type: "top10", label: "Top 10 stocks", assetClass: null, sector: null, value: "45", width: "0" },
   { type: "single_stock", label: "Single-stock cap", assetClass: null, sector: null, value: "10", width: "0" },
 ] as const;
-
-/** Look-through coverage of the sample is about 89%, so its threshold sits below the 90% default. */
-export const SAMPLE_COVERAGE_THRESHOLD = "80";

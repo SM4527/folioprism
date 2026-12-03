@@ -214,7 +214,7 @@ describe('unknown', () => {
   });
 
   it('low coverage hits single-stock and sector rules only', () => {
-    const low = input({ coverage: '89.9999' });
+    const low = input({ coverage: '79.9999' });
     const results = run(low, [asset(5), stock(5), sector(20), top10(50)]);
     expect(results.map((r) => [r.status, r.reason])).toEqual([
       ['ok', null],
@@ -224,8 +224,14 @@ describe('unknown', () => {
     ]);
   });
 
+  it('defaults the coverage threshold to 80%', () => {
+    expect(settings().coverageThreshold).toBe(80);
+    expect(one(input({ coverage: '85.0000' }), [stock(5)]).status).toBe('ok');
+    expect(one(input({ coverage: '79.0000' }), [stock(5)]).reason).toBe('low_coverage');
+  });
+
   it('coverage at the threshold is trusted', () => {
-    expect(one(input({ coverage: '90.0000' }), [stock(5)]).status).toBe('ok');
+    expect(one(input({ coverage: '80.0000' }), [stock(5)]).status).toBe('ok');
   });
 
   it('stale prices win over low coverage', () => {

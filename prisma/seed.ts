@@ -1,6 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { SAMPLE_COVERAGE_THRESHOLD, SAMPLE_DRIFT_RULES, SAMPLE_HOLDINGS } from "./sample-data";
+import { SAMPLE_DRIFT_RULES, SAMPLE_HOLDINGS } from "./sample-data";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -9,9 +9,8 @@ const prisma = new PrismaClient({
 /** The drift settings row marks the sample rules as seeded; rules are added only when the row is new and the sample is on. */
 async function seedDrift() {
   if (await prisma.driftSettings.findUnique({ where: { id: 1 } })) return;
-  const sample = process.env.SEED_SAMPLE !== 'off';
-  await prisma.driftSettings.create({ data: { id: 1, ...(sample && { coverageThreshold: SAMPLE_COVERAGE_THRESHOLD }) } });
-  if (!sample) return;
+  await prisma.driftSettings.create({ data: { id: 1 } });
+  if (process.env.SEED_SAMPLE === 'off') return;
   await prisma.driftRule.createMany({ data: SAMPLE_DRIFT_RULES.map((r) => ({ ...r })) });
   console.log("Seed: inserted sample drift rules");
 }

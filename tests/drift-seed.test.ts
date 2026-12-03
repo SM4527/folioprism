@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { SAMPLE_COVERAGE_THRESHOLD, SAMPLE_DRIFT_RULES } from '../prisma/sample-data';
+import { SAMPLE_DRIFT_RULES } from '../prisma/sample-data';
 import { DriftSettings, evaluateDrift } from '../src/lib/engine/drift';
 import { ruleCreateSchema } from '../src/lib/drift-rule-input';
 import { toEngineRule } from '../src/lib/drift-store';
 import { SAMPLE_NOW, sampleAnalysis } from './drift-sample';
 
 const stored = SAMPLE_DRIFT_RULES.map((r, i) => ({ ...r, id: i + 1, previousStatus: null }));
-const settings = DriftSettings.parse({ coverageThreshold: Number(SAMPLE_COVERAGE_THRESHOLD) });
+const settings = DriftSettings.parse({});
 
 describe('sample drift rules', () => {
   const analysis = sampleAnalysis();
