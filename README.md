@@ -113,6 +113,7 @@ Copy settings into `.env` in the project root (gitignored); [.env.example](.env.
 | `SEC_USER_AGENT` | placeholder | Contact string SEC asks for, used by `scripts/refresh-funds.sh`. |
 | `BACKUP_DIR` | unset | Extra copy destination for `scripts/personal-backup.sh`, outside the repo. |
 | `LOCAL_DATA_DIR` | `data/local` | Folder the private overlay is read from. |
+| `FOLIOPRISM_ALLOWED_HOSTS` | empty | Extra hostnames accepted in `Host` and `Origin`, comma-separated, matched exactly without the port. Always allowed without it: `localhost`, `127.0.0.1`, `[::1]`, `host.docker.internal`, and the app's own Docker names `folioprism-app`, `folioprism-personal-app` and `app`. Set it only for other names, such as a different network alias. |
 | `LOCAL_CASH_TICKERS` | empty | Extra money-market tickers counted as cash at $1.00. Comma-separated, for example `AAAXX,BBBXX`. Not set by hand: `next.config.ts` fills it at build from the `cash.json` array in `LOCAL_DATA_DIR`, only when `LOCAL_OVERLAY=on` (see Private curated data). |
 | `LOCAL_OVERLAY`, `SEED_SAMPLE` | set per stack | Set by the compose files (see the table above); not set in `.env`. The personal stack sets `SEED_SAMPLE=off`. |
 
@@ -207,7 +208,7 @@ Rules live in FolioPrism's own database (the `drift_rules` table), so they survi
 
 ## API endpoints
 
-All routes are served on 127.0.0.1 only. Routes marked "local only" reject requests whose `Host` or `Origin` is not localhost, 127.0.0.1 or [::1]. Routes that read a body also require `Content-Type: application/json`, or `text/csv` for the CSV routes.
+Every page and API route rejects requests whose `Host` or `Origin` is not local (DNS-rebinding protection) with a 403. Local means localhost, 127.0.0.1, [::1], `host.docker.internal`, this app's own Docker names (`folioprism-app`, `folioprism-personal-app`, `app`) and anything in `FOLIOPRISM_ALLOWED_HOSTS`. A request with no `Origin` is fine. Routes marked "local only" also check this themselves. Routes that read a body also require `Content-Type: application/json`, or `text/csv` for the CSV routes.
 
 | Route | Methods | Notes |
 |---|---|---|

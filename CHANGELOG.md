@@ -5,6 +5,11 @@
 - Follow-up: test that uploaded holdings change the style box (needs DB-backed test).
 - Read issuer .xlsx holdings files so SPY can use its daily full list (replaces --allow-older for SPY).
 
+## 1.4.1
+
+- Security: every page and API route now rejects requests whose `Host` or `Origin` is not local, with a 403 and no echo of the rejected value. This closes DNS rebinding, where a malicious site points its own domain at 127.0.0.1 and reads the portfolio through your browser; before, only `GET /api/drift` and the write routes checked. A new `src/proxy.ts` applies one shared allowlist (`src/lib/guard.ts`), and the per-route checks use the same function. Static assets are not covered.
+- Allowed by default: localhost, 127.0.0.1, [::1], `host.docker.internal`, and the app's own Docker names (`folioprism-app`, `folioprism-personal-app`, `app`). Callers that use any other name, for example another alias on the shared `prism` network, must be listed in the new `FOLIOPRISM_ALLOWED_HOSTS` (comma-separated, in the root `.env`).
+
 ## 1.4.0
 
 - Drift alerts: set targets and limits (asset class targets with bands; single-stock, sector and top-10 caps) and see them in the new Drift panel above the tabs and the Targets tab. Single-stock and top-10 rules use look-through weights with share classes merged; sector caps are % of stocks. A cap's band is added on top of the cap (band 0 for a hard cap).
