@@ -37,30 +37,27 @@ await page.locator('[data-slot="skeleton"]').first().waitFor({ state: 'detached'
 await page.waitForTimeout(300);
 const loadedAt = (Date.now() - started) / 1000;
 
-// Prism View: scroll smoothly through every section to the last one (about 4.5 s), then hold 0.8 s
-await page.waitForTimeout(1000);
-const STEPS = 45;
-const max = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-for (let i = 1; i <= STEPS; i++) {
-  await page.evaluate((y) => window.scrollTo(0, y), Math.round((max * i) / STEPS));
-  await page.waitForTimeout(100);
+// Prism View: instant jumps of about one viewport, each held 1.2 s, ending on Stock Analysis
+await page.waitForTimeout(2500);
+for (let i = 0; i < 2; i++) {
+  await page.evaluate(() => window.scrollBy({ top: window.innerHeight * 0.9, behavior: 'instant' }));
+  await page.waitForTimeout(1200);
 }
-await page.waitForTimeout(800);
+await page.getByText('Stock Analysis').first().evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'start' }));
+await page.waitForTimeout(1200);
 
-// Stock Intersection: expand all, then a slow scroll down the table
+// Stock Intersection: expand all, hold 2 s, then a single jump down the table
 await page.evaluate(() => window.scrollTo(0, 0));
 await page.getByRole('tab', { name: 'Stock Intersection' }).click();
 await page.getByRole('button', { name: 'Expand all' }).click();
-await page.waitForTimeout(1000);
-for (let i = 0; i < 14; i++) {
-  await page.mouse.wheel(0, 40);
-  await page.waitForTimeout(250);
-}
+await page.waitForTimeout(2000);
+await page.evaluate(() => window.scrollBy({ top: 400, behavior: 'instant' }));
+await page.waitForTimeout(1200);
 
 // Drift panel, held about 1.5 s
 await page.evaluate(() => window.scrollTo(0, 0));
 await page.getByRole('heading', { name: 'Drift', exact: true }).scrollIntoViewIfNeeded();
-await page.waitForTimeout(1500);
+await page.waitForTimeout(2000);
 
 // Back to the top of Prism View so the loop is seamless
 await page.evaluate(() => window.scrollTo(0, 0));
