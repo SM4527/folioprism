@@ -5,6 +5,11 @@
 - Follow-up: test that uploaded holdings change the style box (needs DB-backed test).
 - Read issuer .xlsx holdings files so SPY can use its daily full list (replaces --allow-older for SPY).
 
+## 1.5.0
+
+- New `GET /api/exposure?ticker=A,B,C`: for up to 100 tickers, the total look-through percent of the portfolio, the direct percent, the percent via each fund, `inTop50`, the rank in the full look-through list and the share-class tickers merged into it, plus `asOf`, `priceTime` and `coveragePct`. It reaches stocks held through funds that fall outside the Top 50. Percentages only (4 decimals), no dollar amounts.
+- It is read-only: it uses stored holdings and cached prices and fund holdings only, never fetches, never writes. No existing response changes; clients detect the endpoint by its 404 on older versions.
+
 ## 1.4.1
 
 - Security: every page and API route now rejects requests whose `Host` or `Origin` is not local, with a 403 and no echo of the rejected value. This closes DNS rebinding, where a malicious site points its own domain at 127.0.0.1 and reads the portfolio through your browser; before, only `GET /api/drift` and the write routes checked. A new `src/proxy.ts` applies one shared allowlist (`src/lib/guard.ts`), and the per-route checks use the same function. Static assets are not covered.

@@ -13,7 +13,7 @@ import type {
   IntersectionRow,
 } from './types';
 
-const TOP_N = 50;
+export const TOP_N = 50;
 
 /** Sort by cents descending, then ticker ascending. */
 const byValueThenTicker = (a: bigint, b: bigint, ta: string, tb: string) =>
@@ -70,8 +70,8 @@ function rowName(ticker: string, exposures: Exposure[], input: EngineInput): str
   );
 }
 
-/** Top 50 look-through rows whose children sum exactly to their parents (D-09, D-19). */
-export function computeIntersection(raw: EngineInput, options: IntersectionOptions): IntersectionResult {
+/** Every look-through row, sorted by value then ticker; children sum exactly to their parents (D-09, D-19). */
+export function computeRankedRows(raw: EngineInput, options: IntersectionOptions): IntersectionResult {
   const input = canonicalizeInput(raw);
   const { holdings, totalCents } = normalize(input);
   const exposures = lookThrough(holdings, input.funds);
@@ -80,7 +80,12 @@ export function computeIntersection(raw: EngineInput, options: IntersectionOptio
     .filter(([ticker]) => !ticker.startsWith('OTHER:'))
     .map(([ticker, es]) => buildRow(ticker, rowName(ticker, es, input), es, totalCents))
     .filter((r) => r.children.length > 0)
-    .sort((a, b) => byValueThenTicker(a.valueCents, b.valueCents, a.ticker, b.ticker))
-    .slice(0, TOP_N);
+    .sort((a, b) => byValueThenTicker(a.valueCents, b.valueCents, a.ticker, b.ticker));
   return { rows, coverage: computeCoverage(input, exposures, totalCents), totalCents };
+}
+
+/** The Top 50 of the ranked rows. */
+export function computeIntersection(raw: EngineInput, options: IntersectionOptions): IntersectionResult {
+  const result = computeRankedRows(raw, options);
+  return { ...result, rows: result.rows.slice(0, TOP_N) };
 }

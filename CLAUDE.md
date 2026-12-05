@@ -193,3 +193,17 @@ Do not make direct repo edits outside a GSD workflow unless the user explicitly 
 > Profile not yet configured. Run `/gsd-profile-user` to generate your developer profile.
 > This section is managed by `generate-claude-profile` -- do not edit manually.
 <!-- GSD:profile-end -->
+
+## Exposure lookup — GET /api/exposure (1.5.0)
+
+Plan: `.notes/EXPOSURE_PLAN.md` (section 3 is the contract). Plan mode first; stop for review when done.
+
+- `GET /api/exposure?ticker=A,B,C&mergeShareClasses=1`: each ticker's total look-through % of portfolio, direct %, % via each fund, `inTop50`, full-list `rank`, `mergedWith`; plus `asOf`, `priceTime`, `coveragePct` (equity look-through coverage, same as `/api/drift`).
+- **Read-only over cached data.** Never fetch prices, never refresh fund holdings, never write to the database (no derived state either). Tests must prove it (spy on the price client and DB writes).
+- GET only, loopback only, behind the existing Host/Origin guard. Non-GET → 405.
+- Input validated with zod: 1–100 tickers after de-duplication, `^[A-Z0-9.\-]{1,10}$` after upper-casing, `BRK.B`/`BRK-B` normalized as elsewhere. `mergeShareClasses` defaults to on. Bad input → 400; no cached data at all → 503 `no_data`.
+- Reuse the engine's full look-through map before the Top 50 cut; don't write a second exposure calculation. Cache it in memory keyed by (holdings version, fund-holdings date, price time).
+- Percentages only, decimal strings with 4 decimals, `decimal.js` throughout. No dollar amounts, no portfolio total.
+- **Do not change any existing response** (`/api/health`, `/api/analysis`, `/api/holdings`, `/api/drift`): prism-mcp's strict schemas would reject new fields. Clients detect the endpoint by its 404 on older versions.
+- Sample seed: make sure at least one stock is held only through funds and ranks below 50, so the beyond-Top-50 case shows on the sample stack (:8420).
+- README: one line in the API section. Screenshots, if any, from the sample stack.

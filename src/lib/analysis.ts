@@ -1,5 +1,5 @@
 import Decimal from 'decimal.js';
-import { computeIntersection } from './engine/intersection';
+import { computeIntersection, computeRankedRows } from './engine/intersection';
 import { canonicalizeInput, normalize } from './engine/normalize';
 import { serialize } from './engine/serialize';
 import { canonicalTicker, isCashLike } from './engine/ticker';
@@ -118,7 +118,7 @@ function benchmarkInput(ticker: string, aggregates: FundAggregates, totalCents: 
 }
 
 /** The ok quotes, keyed by ticker. */
-function okQuotes(quotes: Map<string, QuoteResult>): Map<string, MarketQuote> {
+export function okQuotes(quotes: Map<string, QuoteResult>): Map<string, MarketQuote> {
   const ok = new Map<string, MarketQuote>();
   for (const [t, r] of quotes) if (r.status === 'ok') ok.set(t, r.quote);
   return ok;
@@ -227,6 +227,20 @@ function cashRow(h: HoldingRow, value: ResolvedHolding | undefined): AnalysisHol
     stale: false,
     valueCents: value ? value.valueCents.toString() : null,
   };
+}
+
+/** The full look-through ranking with the equity coverage and latest price time, from the same inputs as buildAnalysis. */
+export function lookThroughList(
+  holdings: HoldingRow[],
+  quotes: Map<string, QuoteResult>,
+  funds: Record<string, FundHoldings>,
+  mergeShareClasses: boolean,
+) {
+  const ok = okQuotes(quotes);
+  const input = engineInput(holdings, ok, funds);
+  const { holdings: resolved } = normalize(canonicalizeInput(input));
+  const result = computeRankedRows(input, { mergeShareClasses });
+  return { result, coveragePct: equityCoverage(result, resolved, funds), priceTime: latestAsOf(ok) };
 }
 
 /** Price every holding, total the portfolio, run the look-through intersection and the Prism View against the benchmark (D-14, D-16). */

@@ -221,6 +221,7 @@ Every page and API route rejects requests whose `Host` or `Origin` is not local 
 |---|---|---|
 | `/api/health` | GET | Health check used by Docker. |
 | `/api/analysis` | GET | Priced holdings, portfolio summary, Top 50 intersection and Prism View. Optional `?mergeShareClasses=1`. |
+| `/api/exposure` | GET | `?ticker=A,B,C` (up to 100): each ticker's look-through % of the portfolio, direct and via each fund, with its rank in the full list, beyond the Top 50. Percentages only; reads cached data, never fetches or writes. Optional `?mergeShareClasses=0`. |
 | `/api/drift` | GET | `{ asOf, priceTime, coveragePct, bandMode, rules }`. Percentages only, local only. Updates stored drift status (derived state only; no user data changes). |
 | `/api/drift/rules`, `/api/drift/rules/[id]` | GET, POST; PATCH, DELETE | Drift rules; POST, PATCH and DELETE are local only. |
 | `/api/drift/settings` | GET, PATCH | Band mode, recovery margin and coverage threshold; PATCH is local only. |

@@ -1,6 +1,13 @@
 /** Share classes merged under one ticker when mergeShareClasses is on (D-15). */
 export const SHARE_CLASS_MAP: Record<string, string> = { GOOG: 'GOOGL', 'BRK.A': 'BRK.B' };
 
+/** The other tickers that share one issuer with this one, sorted; empty when none. */
+export function shareClassSiblings(ticker: string): string[] {
+  const group = groupTicker(ticker, true);
+  const members = [group, ...Object.keys(SHARE_CLASS_MAP).filter((k) => SHARE_CLASS_MAP[k] === group)];
+  return members.filter((t) => t !== ticker).sort();
+}
+
 /** Trim, uppercase and map `-` and `/` to `.` (D-14). */
 export function canonicalTicker(raw: string): string {
   return raw.trim().toUpperCase().replace(/[-/]/g, '.');

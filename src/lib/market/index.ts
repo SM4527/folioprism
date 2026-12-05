@@ -75,11 +75,21 @@ function resolve(ticker: string, cached: Map<string, CachedQuote>, live: Live): 
   return live.reached ? { status: 'unknown' } : { status: 'unreachable' };
 }
 
+/** The sample quote per ticker; nothing is read or fetched. */
+function mockResults(tickers: string[]): Map<string, QuoteResult> {
+  return new Map(tickers.map((t) => [t, resolve(t, new Map(), { reached: true })]));
+}
+
+/** Like getQuotes but only the cache is read, stale or not: nothing is fetched or written. Misses fall to the sample quote, else unreachable. */
+export async function getCachedQuotes(tickers: string[]): Promise<Map<string, QuoteResult>> {
+  if (marketMode() === 'mock' || tickers.length === 0) return mockResults(tickers);
+  const cached = cachedQuotes(await readCache(tickers, 'QUOTE'));
+  return new Map(tickers.map((t) => [t, resolve(t, cached, { reached: false })]));
+}
+
 /** One QuoteResult per ticker: one cache read, one batched Yahoo call, then Google for the misses (D-02). */
 export async function getQuotes(tickers: string[]): Promise<Map<string, QuoteResult>> {
-  if (marketMode() === 'mock' || tickers.length === 0) {
-    return new Map(tickers.map((t) => [t, resolve(t, new Map(), { reached: true })]));
-  }
+  if (marketMode() === 'mock' || tickers.length === 0) return mockResults(tickers);
   const cached = cachedQuotes(await readCache(tickers, 'QUOTE'));
   const stale = tickers.filter((t) => !cached.get(t)?.fresh);
   const yahoo = await liveQuotes(stale);
@@ -118,21 +128,28 @@ async function cachedOrLive<T extends object>(
   return result ?? cached;
 }
 
+function unavailableFund(name: string): FundHoldings {
+  return { name, source: 'yahoo-top10', constituents: [], unavailable: true, aggregates: null, provenance: LIVE_PROVENANCE };
+}
+
 /** One source per fund (MKT-05): curated constituents and aggregates, else Yahoo, else 100% OTHER via empty constituents (D-10). */
 export async function getHoldings(ticker: string, name: string): Promise<FundHoldings> {
   const curated = curatedFund(ticker);
   if (curated) return { ...curated, aggregates: curatedAggregates(ticker) ?? null };
-  const unavailable: FundHoldings = {
-    name,
-    source: 'yahoo-top10',
-    constituents: [],
-    unavailable: true,
-    aggregates: null,
-    provenance: LIVE_PROVENANCE,
-  };
+  const unavailable = unavailableFund(name);
   if (marketMode() === 'mock') return unavailable;
   const found = await cachedOrLive<FundHoldings>(ticker, 'HOLDINGS', fundHoldingsSchema, () => fetchYahooHoldings(ticker, name));
   return found ? { ...found, provenance: LIVE_PROVENANCE } : unavailable;
+}
+
+/** Like getHoldings but only the cache is read, stale or not: nothing is fetched or written. */
+export async function getCachedHoldings(ticker: string, name: string): Promise<FundHoldings> {
+  const curated = curatedFund(ticker);
+  if (curated) return { ...curated, aggregates: curatedAggregates(ticker) ?? null };
+  if (marketMode() === 'mock') return unavailableFund(name);
+  const row = (await readCache([ticker], 'HOLDINGS')).get(ticker);
+  const parsed = row ? fundHoldingsSchema.safeParse(row.payload) : undefined;
+  return parsed?.success ? { ...parsed.data, provenance: LIVE_PROVENANCE } : unavailableFund(name);
 }
 
 /**
