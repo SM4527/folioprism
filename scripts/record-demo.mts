@@ -1,0 +1,78 @@
+/**
+ * Records docs/demo.gif from the sample stack. Run: npm run demo
+ * Only ever talks to the default stack on 127.0.0.1:8420; it first asserts the Sample data banner is visible.
+ * Needs the default stack running, Playwright Chromium and ffmpeg on PATH. No AI chat, so no API key is needed.
+ */
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+const BASE = 'http://127.0.0.1:8420';
+const OUT = 'docs/demo.gif';
+const VIEWPORT = { width: 1280, height: 800 };
+const MAX_BYTES = 5 * 1024 * 1024;
+const FRAMES = 4;
+
+const work = mkdtempSync(path.join(tmpdir(), 'folioprism-demo-'));
+
+const browser = await chromium.launch();
+const context = await browser.newContext({
+  viewport: VIEWPORT,
+  colorScheme: 'light',
+  recordVideo: { dir: work, size: VIEWPORT },
+});
+const page = await context.newPage();
+await page.goto(BASE);
+await page.getByRole('tab', { name: 'Stock Intersection' }).waitFor();
+await page.getByRole('note').filter({ hasText: 'Sample data' }).first().waitFor({ state: 'visible', timeout: 5000 });
+
+// Prism View
+await page.getByRole('tab', { name: 'Prism View' }).click();
+await page.getByText('Weighted expense ratio').waitFor();
+await page.waitForTimeout(3000);
+await page.mouse.wheel(0, 500);
+await page.waitForTimeout(2500);
+
+// Stock Intersection
+await page.evaluate(() => window.scrollTo(0, 0));
+await page.getByRole('tab', { name: 'Stock Intersection' }).click();
+await page.getByRole('button', { name: 'Expand all' }).click();
+await page.waitForTimeout(3500);
+
+// Drift panel
+await page.getByRole('heading', { name: 'Drift', exact: true }).scrollIntoViewIfNeeded();
+await page.waitForTimeout(3000);
+
+await context.close();
+await browser.close();
+
+const video = path.join(work, readdirSync(work).find((f) => f.endsWith('.webm'))!);
+const palette = path.join(work, 'palette.png');
+const filters = 'fps=12,scale=800:-1:flags=lanczos';
+const ffmpeg = (...args: string[]) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args]);
+
+ffmpeg('-i', video, '-vf', `${filters},palettegen=stats_mode=diff`, palette);
+ffmpeg('-i', video, '-i', palette, '-lavfi', `${filters}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5`, OUT);
+
+const bytes = statSync(OUT).size;
+const seconds = Number(
+  execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', video]).toString(),
+);
+
+const framesDir = path.join(work, 'frames');
+mkdirSync(framesDir);
+const frames: string[] = [];
+for (let i = 0; i < FRAMES; i++) {
+  const file = path.join(framesDir, `frame-${i + 1}.png`);
+  ffmpeg('-ss', String(((i + 0.5) * seconds) / FRAMES), '-i', OUT, '-frames:v', '1', file);
+  frames.push(file);
+}
+
+console.log(`wrote ${OUT}: ${(bytes / 1024 / 1024).toFixed(2)} MB, ${seconds.toFixed(1)} s`);
+console.log(`frames to check:\n${frames.join('\n')}`);
+if (bytes > MAX_BYTES) {
+  console.error('GIF is over 5 MB: lower fps or width in scripts/record-demo.mts and rerun');
+  process.exit(1);
+}

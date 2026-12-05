@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "shots": "node scripts/screenshots.mts"
+    "shots": "node scripts/screenshots.mts",
+    "demo": "node scripts/record-demo.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
