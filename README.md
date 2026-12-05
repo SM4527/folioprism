@@ -11,7 +11,7 @@ A self-hosted portfolio web app. Enter your stocks, ETFs and mutual funds; Folio
 - **Drift alerts:** your own targets and limits, checked against the look-through numbers.
 - **Optional AI chat and API:** ask questions about the current analysis, or read it from other Prism apps.
 
-![Prism View of the sample portfolio](docs/screenshots/prism-view-overview.png)
+![Prism View of the sample portfolio](docs/demo.gif)
 
 *Sample portfolio on the sample stack, not real holdings.*
 
