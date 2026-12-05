@@ -6,6 +6,15 @@
 
 A self-hosted portfolio web app. Enter your stocks, ETFs and mutual funds; FolioPrism unpacks each fund into its underlying stocks, aggregates the overlap, and shows how much of your portfolio sits in each stock and which funds it comes from. Single user, single portfolio, no account. Data stays on your machine.
 
+- **Prism View:** asset allocation, sectors, regions, style box, valuation and bonds, all vs a benchmark.
+- **Stock Intersection:** the Top 50 underlying stocks, each expandable into the funds it comes from, with child rows that always sum exactly to the parent.
+- **Drift alerts:** your own targets and limits, checked against the look-through numbers.
+- **Optional AI chat and API:** ask questions about the current analysis, or read it from other Prism apps.
+
+![Prism View of the sample portfolio](docs/screenshots/prism-view-overview.png)
+
+*Sample portfolio on the sample stack, not real holdings.*
+
 ## Disclaimer
 
 A personal research tool, not investment advice. Market data comes from unofficial Yahoo Finance and Google Finance sources and may be delayed or wrong; fund holdings come from public SEC N-PORT filings.
@@ -33,29 +42,6 @@ flowchart LR
 ### Tech stack
 
 Next.js 16 (App Router, React 19) and TypeScript 6 with Tailwind v4, shadcn/ui and Recharts; Prisma 7 (`@prisma/adapter-pg`) on PostgreSQL 16; yahoo-finance2 for market data; decimal.js for all money math; Vitest for tests. Runs as two Docker containers (`folioprism-app` on Node 24, `folioprism-db`) with holdings in a named volume. Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Features
-
-- **Prism View**, a portfolio look-through — asset allocation, 11 sectors in 3 super-sectors, world regions, 3x3 style box (calculated from holdings), valuation metrics, expense ratio, and bonds, all vs a benchmark (SPY, VTI or AGG).
-- **Stock Intersection** — the Top 50 underlying stocks with % of portfolio and $ value, each expandable into the funds it comes from. Child rows always sum exactly to the parent: all aggregation uses `decimal.js` exact decimal arithmetic, so there is no floating-point drift across overlapping funds.
-- **Drift alerts** — your own targets and limits, set in the Targets tab and checked against the look-through numbers (see [Drift alerts](#drift-alerts)).
-- **AI chat (optional)** — ask questions like "what is my top 10 stock concentration?", answered from the current analysis (see [Configure](#configure)).
-- **API for prism-mcp** — drift and analysis endpoints for other Prism apps (see [API endpoints](#api-endpoints)).
-
-![Prism View of the sample portfolio](docs/screenshots/prism-view-overview.png)
-
-![AI chat answering questions about the sample portfolio](docs/screenshots/ai-chat.png)
-
-![Stock Intersection: top 50 underlying stocks, expanded to show each fund's contribution](docs/screenshots/stock-intersection.png)
-
-<details>
-<summary>More screenshots</summary>
-
-![Stock analysis: sectors and world regions versus the benchmark](docs/screenshots/stock-analysis.png)
-
-![Bond analysis](docs/screenshots/bonds.png)
-
-</details>
 
 ## Prerequisites
 
@@ -90,7 +76,7 @@ Create the shared network once before the first start: `docker network create pr
 MARKET_DATA_MODE=mock ./scripts/restart.sh  # offline, curated market data
 ```
 
-Both listen on loopback only, and PostgreSQL is never exposed to the host. See [Setup (personal stack)](#setup-personal-stack) before entering real data.
+PostgreSQL is never exposed to the host. See [Setup (personal stack)](#setup-personal-stack) before entering real data.
 
 Docker files live in `docker/`. To run compose by hand from the project root, use `docker compose -f docker/docker-compose.yml ...`; the app container still gets the root `.env`.
 
@@ -127,7 +113,7 @@ CHAT_FALLBACK=off       # off (default) or on; see Privacy
 
 ## Setup (personal stack)
 
-To keep real holdings apart from development, run a second, independent stack on http://127.0.0.1:8430 with its own containers (`folioprism-personal-*`) and volume (`folioprism_personal_pgdata`). It loads `data/local/` and starts with an empty portfolio instead of the sample.
+To keep real holdings apart from development, run a second, independent stack with its own containers (`folioprism-personal-*`) and volume (`folioprism_personal_pgdata`). It loads `data/local/` and starts with an empty portfolio instead of the sample.
 
 Before entering real holdings, enable the pre-push privacy guard once: `git config core.hooksPath .githooks` (see [Privacy](#privacy)).
 
@@ -181,6 +167,27 @@ Provider settings change over time; check them against each provider's current d
 ### Fully local alternative
 
 To ask questions without anything leaving your machine, use [Prism MCP](https://github.com/SM4527/prism-mcp) with a local model in LM Studio, or generate scheduled weekly Markdown briefs with [PrismBrief](https://github.com/SM4527/prismbrief). Both read FolioPrism's API over loopback (127.0.0.1) and use percentages only by default.
+
+## Features
+
+- **Prism View**, a portfolio look-through — asset allocation, 11 sectors in 3 super-sectors, world regions, 3x3 style box (calculated from holdings), valuation metrics, expense ratio, and bonds, all vs a benchmark (SPY, VTI or AGG).
+- **Stock Intersection** — the Top 50 underlying stocks with % of portfolio and $ value, each expandable into the funds it comes from. Child rows always sum exactly to the parent: all aggregation uses `decimal.js` exact decimal arithmetic, so there is no floating-point drift across overlapping funds.
+- **Drift alerts** — your own targets and limits, set in the Targets tab and checked against the look-through numbers (see [Drift alerts](#drift-alerts)).
+- **AI chat (optional)** — ask questions like "what is my top 10 stock concentration?", answered from the current analysis (see [Configure](#configure)).
+- **API for prism-mcp** — drift and analysis endpoints for other Prism apps (see [API endpoints](#api-endpoints)).
+
+<details>
+<summary>Screenshots</summary>
+
+![AI chat answering questions about the sample portfolio](docs/screenshots/ai-chat.png)
+
+![Stock Intersection: top 50 underlying stocks, expanded to show each fund's contribution](docs/screenshots/stock-intersection.png)
+
+![Stock analysis: sectors and world regions versus the benchmark](docs/screenshots/stock-analysis.png)
+
+![Bond analysis](docs/screenshots/bonds.png)
+
+</details>
 
 ## Drift alerts
 
@@ -260,7 +267,10 @@ On the Stock Intersection tab, the Fund holdings table under the coverage note h
 
 ```bash
 npm ci
-npm test && npm run lint
+npm test
+npm run lint
+npm run privacy-scan   # same scan as the pre-push hook, on unpushed commits
+npx tsc --noEmit       # also run by CI, after npx prisma generate and npx next typegen
 ```
 
 ### Screenshots
@@ -270,6 +280,10 @@ npm test && npm run lint
 - the default stack running (`./scripts/start.sh`)
 - Node 24 (it runs the `.mts` script directly) and, once, `npx playwright install chromium`
 - `GROQ_API_KEY` or `OPENROUTER_API_KEY` in `.env`, otherwise the chat panel is hidden and `ai-chat.png` cannot be captured
+
+### Demo GIF
+
+`npm run demo` records `docs/demo.gif` (Prism View, Stock Intersection, Drift panel; no chat, so no key) from the sample stack, and prints the GIF size and paths of a few extracted frames to check. It needs the default stack running, Playwright Chromium and `ffmpeg` on the PATH.
 
 ### Docs
 

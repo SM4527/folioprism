@@ -10,7 +10,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "shots": "node scripts/screenshots.mts",
-    "demo": "node scripts/record-demo.mts"
+    "demo": "node scripts/record-demo.mts",
+    "privacy-scan": "node scripts/privacy-scan.mjs push HEAD --not --remotes"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
