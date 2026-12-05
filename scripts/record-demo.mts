@@ -23,27 +23,38 @@ const context = await browser.newContext({
   colorScheme: 'light',
   recordVideo: { dir: work, size: VIEWPORT },
 });
+const started = Date.now();
 const page = await context.newPage();
 await page.goto(BASE);
 await page.getByRole('tab', { name: 'Stock Intersection' }).waitFor();
 await page.getByRole('note').filter({ hasText: 'Sample data' }).first().waitFor({ state: 'visible', timeout: 5000 });
 
-// Prism View
+// Prism View: wait for loaded data (no skeletons, a $ amount, the expense ratio card), then remember when that happened
 await page.getByRole('tab', { name: 'Prism View' }).click();
 await page.getByText('Weighted expense ratio').waitFor();
-await page.waitForTimeout(3000);
-await page.mouse.wheel(0, 500);
-await page.waitForTimeout(2500);
+await page.getByText(/\$\d[\d,]*/).first().waitFor();
+await page.locator('[data-slot="skeleton"]').first().waitFor({ state: 'detached' }).catch(() => {});
+await page.waitForTimeout(300);
+const loadedAt = (Date.now() - started) / 1000;
 
-// Stock Intersection
+await page.waitForTimeout(2500);
+await page.mouse.wheel(0, 500);
+await page.waitForTimeout(1500);
+
+// Stock Intersection: expand all, then a slow scroll down the table
 await page.evaluate(() => window.scrollTo(0, 0));
 await page.getByRole('tab', { name: 'Stock Intersection' }).click();
 await page.getByRole('button', { name: 'Expand all' }).click();
-await page.waitForTimeout(3500);
+await page.waitForTimeout(1000);
+for (let i = 0; i < 14; i++) {
+  await page.mouse.wheel(0, 40);
+  await page.waitForTimeout(250);
+}
 
-// Drift panel
+// Drift panel, held about 1.5 s
+await page.evaluate(() => window.scrollTo(0, 0));
 await page.getByRole('heading', { name: 'Drift', exact: true }).scrollIntoViewIfNeeded();
-await page.waitForTimeout(3000);
+await page.waitForTimeout(1500);
 
 await context.close();
 await browser.close();
@@ -53,12 +64,13 @@ const palette = path.join(work, 'palette.png');
 const filters = 'fps=12,scale=800:-1:flags=lanczos';
 const ffmpeg = (...args: string[]) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args]);
 
-ffmpeg('-i', video, '-vf', `${filters},palettegen=stats_mode=diff`, palette);
-ffmpeg('-i', video, '-i', palette, '-lavfi', `${filters}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5`, OUT);
+const trim = ['-ss', loadedAt.toFixed(2)]; // drop everything before the page was fully loaded
+ffmpeg(...trim, '-i', video, '-vf', `${filters},palettegen=stats_mode=diff`, palette);
+ffmpeg(...trim, '-i', video, '-i', palette, '-lavfi', `${filters}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5`, OUT);
 
 const bytes = statSync(OUT).size;
 const seconds = Number(
-  execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', video]).toString(),
+  execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', OUT]).toString(),
 );
 
 const framesDir = path.join(work, 'frames');
