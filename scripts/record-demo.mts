@@ -37,9 +37,15 @@ await page.locator('[data-slot="skeleton"]').first().waitFor({ state: 'detached'
 await page.waitForTimeout(300);
 const loadedAt = (Date.now() - started) / 1000;
 
-await page.waitForTimeout(2500);
-await page.mouse.wheel(0, 500);
-await page.waitForTimeout(1500);
+// Prism View: scroll smoothly through every section to the last one (about 4.5 s), then hold 0.8 s
+await page.waitForTimeout(1000);
+const STEPS = 45;
+const max = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+for (let i = 1; i <= STEPS; i++) {
+  await page.evaluate((y) => window.scrollTo(0, y), Math.round((max * i) / STEPS));
+  await page.waitForTimeout(100);
+}
+await page.waitForTimeout(800);
 
 // Stock Intersection: expand all, then a slow scroll down the table
 await page.evaluate(() => window.scrollTo(0, 0));
@@ -56,19 +62,33 @@ await page.evaluate(() => window.scrollTo(0, 0));
 await page.getByRole('heading', { name: 'Drift', exact: true }).scrollIntoViewIfNeeded();
 await page.waitForTimeout(1500);
 
+// Back to the top of Prism View so the loop is seamless
+await page.evaluate(() => window.scrollTo(0, 0));
+await page.getByRole('tab', { name: 'Prism View' }).click();
+await page.getByText('Weighted expense ratio').waitFor();
+await page.waitForTimeout(300);
+
 await context.close();
 await browser.close();
 
 const video = path.join(work, readdirSync(work).find((f) => f.endsWith('.webm'))!);
 const palette = path.join(work, 'palette.png');
-const filters = 'fps=10,scale=800:-1:flags=lanczos';
 const ffmpeg = (...args: string[]) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args]);
-
 const trim = ['-ss', loadedAt.toFixed(2)]; // drop everything before the page was fully loaded
-ffmpeg(...trim, '-i', video, '-vf', `${filters},palettegen=stats_mode=diff`, palette);
-ffmpeg(...trim, '-i', video, '-i', palette, '-lavfi', `${filters}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5`, OUT);
 
-const bytes = statSync(OUT).size;
+function encode(fps: number) {
+  const filters = `fps=${fps},scale=800:-1:flags=lanczos`;
+  ffmpeg(...trim, '-i', video, '-vf', `${filters},palettegen=stats_mode=diff`, palette);
+  ffmpeg(...trim, '-i', video, '-i', palette, '-lavfi', `${filters}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5`, OUT);
+  return statSync(OUT).size;
+}
+
+let fps = 10;
+let bytes = encode(fps);
+if (bytes > MAX_BYTES) {
+  fps = 8;
+  bytes = encode(fps);
+}
 const seconds = Number(
   execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', OUT]).toString(),
 );
@@ -82,9 +102,9 @@ for (let i = 0; i < FRAMES; i++) {
   frames.push(file);
 }
 
-console.log(`wrote ${OUT}: ${(bytes / 1024 / 1024).toFixed(2)} MB, ${seconds.toFixed(1)} s`);
+console.log(`wrote ${OUT}: ${(bytes / 1024 / 1024).toFixed(2)} MB, ${seconds.toFixed(1)} s, ${fps} fps`);
 console.log(`frames to check:\n${frames.join('\n')}`);
 if (bytes > MAX_BYTES) {
-  console.error('GIF is over 5 MB: lower fps or width in scripts/record-demo.mts and rerun');
+  console.error('GIF is over 5 MB: still over even at 8 fps');
   process.exit(1);
 }
