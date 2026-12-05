@@ -61,7 +61,7 @@ await browser.close();
 
 const video = path.join(work, readdirSync(work).find((f) => f.endsWith('.webm'))!);
 const palette = path.join(work, 'palette.png');
-const filters = 'fps=12,scale=800:-1:flags=lanczos';
+const filters = 'fps=10,scale=800:-1:flags=lanczos';
 const ffmpeg = (...args: string[]) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args]);
 
 const trim = ['-ss', loadedAt.toFixed(2)]; // drop everything before the page was fully loaded
