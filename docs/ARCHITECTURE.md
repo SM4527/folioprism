@@ -1,5 +1,19 @@
 # FolioPrism — System & UI Design
 
+## 0. Overview
+
+### Related apps
+
+| App | What it does with FolioPrism |
+|---|---|
+| [prism-mcp](https://github.com/SM4527/prism-mcp) | MCP server that reads FolioPrism's API over loopback, including drift as the `folioprism_drift` tool. |
+| [SignalPrism](https://github.com/SM4527/signalprism) | Runs in Docker and joins the shared `prism` network to read holdings. |
+| [PrismBrief](https://github.com/SM4527/prismbrief) | Generates scheduled Markdown briefs and drift alerts, reading FolioPrism through prism-mcp. |
+
+### Tech stack
+
+Next.js 16 (App Router, React 19) and TypeScript 6 with Tailwind v4, shadcn/ui and Recharts; Prisma 7 (`@prisma/adapter-pg`) on PostgreSQL 16; yahoo-finance2 for market data; decimal.js for all money math; Vitest for tests. Runs as two Docker containers (`folioprism-app` on Node 24, `folioprism-db`) with holdings in a named volume. Details in this document (section 1.1).
+
 ## 1. System Architecture
 
 ### 1.1 Stack (current as of 2026-11)
@@ -8,10 +22,10 @@
 | Web | Next.js 16 (App Router, Route Handlers, React 19), TypeScript strict |
 | UI | Tailwind CSS v4, shadcn/ui (Tabs, Table, Card, Button, Input, Select, Switch), Recharts (via shadcn Chart) |
 | ORM / DB | Prisma 7 (`prisma-client` generator, `@prisma/adapter-pg`, `prisma.config.ts`), PostgreSQL 16 |
-| Market data | `yahoo-finance2` v3 (`new YahooFinance()`), Google Finance HTML fallback (price only) |
+| Market data | `yahoo-finance2` v4 (`new YahooFinance()`), Google Finance HTML fallback (price only) |
 | Math | `decimal.js` and integer cents; `Intl.NumberFormat` for display |
 | Tests | Vitest |
-| Runtime | Docker Compose: `folioprism-app` (Node 22) and `folioprism-db` (postgres:16) |
+| Runtime | Docker Compose: `folioprism-app` (Node 24) and `folioprism-db` (postgres:16) |
 
 ### 1.2 Request flow
 ```
@@ -162,7 +176,7 @@ getX(ticker):
 | HOLDINGS | `mock-funds.json` if curated → `yf.quoteSummary(t,{modules:['topHoldings']})` | `{ constituents:[{ticker,name,weightPct}], coverageSource:'curated'\|'yahoo-top10' }` |
 | METADATA | `yf.quoteSummary(t,{modules:['topHoldings','fundProfile','assetProfile','summaryDetail','defaultKeyStatistics','price']})`, merged with curated overrides | asset mix, sector weights, region weights, valuation ratios, market cap, bond stats/ratings |
 
-- **yahoo-finance2 v3**: `import YahooFinance from 'yahoo-finance2'; const yf = new YahooFinance({ suppressNotices:['yahooSurvey'], queue:{ concurrency:2, interval:250 } })`.
+- **yahoo-finance2 v4**: `import YahooFinance from 'yahoo-finance2'; const yf = new YahooFinance({ suppressNotices:['yahooSurvey'], queue:{ concurrency:2, interval:250 } })`.
 - **Google fallback** (`google.ts`): `fetch('https://www.google.com/finance/quote/{T}:{EXCH}')` and parse the `data-last-price` attribute. Exchanges are tried in order: `NASDAQ`, `NYSEARCA`, `NYSE`, `MUTF`. Price only.
 - **Stale-on-error**: if every provider fails, an expired cache row is returned and flagged `stale: true`. The UI shows a small "stale" badge.
 - **Rate limiting**: requests are batched with `Promise.all` and limited by the yahoo queue. Fetching stocks under curated funds is capped to the Top-N needed (see 3.4).
@@ -354,7 +368,7 @@ volumes:
     name: folioprism_pgdata
 ```
 
-### 5.2 `Dockerfile` (multi-stage, node:22-alpine)
+### 5.2 `Dockerfile` (multi-stage, node:24-alpine)
 1. `deps`: `npm ci`
 2. `build`: `npx prisma generate && npm run build`
 3. `runner`: copies `node_modules`, `.next`, `public`, `prisma`, `prisma.config.ts`, `data`, `src/generated`, `docker-entrypoint.sh`

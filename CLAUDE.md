@@ -25,7 +25,7 @@ FolioPrism is a self-hosted portfolio look-through web app for a single investor
 
 ### Constraints
 
-- **Tech stack**: Next.js 16 (App Router, React 19), TypeScript strict, Tailwind v4, shadcn/ui, Recharts, Prisma 7 (`prisma-client` generator, `@prisma/adapter-pg`, `prisma.config.ts`), PostgreSQL 16, yahoo-finance2 v3, decimal.js, zod, Vitest, Node 22. Use the latest APIs.
+- **Tech stack**: Next.js 16 (App Router, React 19), TypeScript strict, Tailwind v4, shadcn/ui, Recharts, Prisma 7 (`prisma-client` generator, `@prisma/adapter-pg`, `prisma.config.ts`), PostgreSQL 16, yahoo-finance2 v4, decimal.js, zod, Vitest, Node 24. Use the latest APIs.
 - **Precision**: All aggregation in Decimal / integer cents; nested child rows must sum exactly to parent at both 4dp and 2dp display.
 - **Ports**: Default stack on host 8420 and optional personal stack on 8430, both loopback only. The DB is never bound to the host in either stack.
 - **Persistence**: Named volume; stop scripts never use `-v`.
