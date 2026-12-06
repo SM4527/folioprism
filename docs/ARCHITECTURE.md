@@ -176,7 +176,7 @@ getX(ticker):
 | HOLDINGS | `mock-funds.json` if curated → `yf.quoteSummary(t,{modules:['topHoldings']})` | `{ constituents:[{ticker,name,weightPct}], coverageSource:'curated'\|'yahoo-top10' }` |
 | METADATA | `yf.quoteSummary(t,{modules:['topHoldings','fundProfile','assetProfile','summaryDetail','defaultKeyStatistics','price']})`, merged with curated overrides | asset mix, sector weights, region weights, valuation ratios, market cap, bond stats/ratings |
 
-- **yahoo-finance2 v3**: `import YahooFinance from 'yahoo-finance2'; const yf = new YahooFinance({ suppressNotices:['yahooSurvey'], queue:{ concurrency:2, interval:250 } })`.
+- **yahoo-finance2 v4**: `import YahooFinance from 'yahoo-finance2'; const yf = new YahooFinance({ suppressNotices:['yahooSurvey'], queue:{ concurrency:2, interval:250 } })`.
 - **Google fallback** (`google.ts`): `fetch('https://www.google.com/finance/quote/{T}:{EXCH}')` and parse the `data-last-price` attribute. Exchanges are tried in order: `NASDAQ`, `NYSEARCA`, `NYSE`, `MUTF`. Price only.
 - **Stale-on-error**: if every provider fails, an expired cache row is returned and flagged `stale: true`. The UI shows a small "stale" badge.
 - **Rate limiting**: requests are batched with `Promise.all` and limited by the yahoo queue. Fetching stocks under curated funds is capped to the Top-N needed (see 3.4).
@@ -368,7 +368,7 @@ volumes:
     name: folioprism_pgdata
 ```
 
-### 5.2 `Dockerfile` (multi-stage, node:22-alpine)
+### 5.2 `Dockerfile` (multi-stage, node:24-alpine)
 1. `deps`: `npm ci`
 2. `build`: `npx prisma generate && npm run build`
 3. `runner`: copies `node_modules`, `.next`, `public`, `prisma`, `prisma.config.ts`, `data`, `src/generated`, `docker-entrypoint.sh`
