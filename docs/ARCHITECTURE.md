@@ -1,5 +1,19 @@
 # FolioPrism — System & UI Design
 
+## 0. Overview
+
+### Related apps
+
+| App | What it does with FolioPrism |
+|---|---|
+| [prism-mcp](https://github.com/SM4527/prism-mcp) | MCP server that reads FolioPrism's API over loopback, including drift as the `folioprism_drift` tool. |
+| [SignalPrism](https://github.com/SM4527/signalprism) | Runs in Docker and joins the shared `prism` network to read holdings. |
+| [PrismBrief](https://github.com/SM4527/prismbrief) | Generates scheduled Markdown briefs and drift alerts, reading FolioPrism through prism-mcp. |
+
+### Tech stack
+
+Next.js 16 (App Router, React 19) and TypeScript 6 with Tailwind v4, shadcn/ui and Recharts; Prisma 7 (`@prisma/adapter-pg`) on PostgreSQL 16; yahoo-finance2 for market data; decimal.js for all money math; Vitest for tests. Runs as two Docker containers (`folioprism-app` on Node 24, `folioprism-db`) with holdings in a named volume. Details in this document (section 1.1).
+
 ## 1. System Architecture
 
 ### 1.1 Stack (current as of 2026-11)

@@ -19,8 +19,7 @@ Needs Docker with Compose (on Windows, use Git Bash or WSL).
 ```bash
 git clone https://github.com/SM4527/folioprism.git
 cd folioprism
-docker network create prism   # once; shared with other Prism apps
-./scripts/start.sh            # builds and starts the sample stack
+./scripts/start.sh        # builds and starts the sample stack
 ```
 
 Open **http://127.0.0.1:8420**. A sample portfolio is already loaded, so you can click around right away. No API keys needed.
@@ -29,7 +28,7 @@ No internet, or Yahoo being flaky? `MARKET_DATA_MODE=mock ./scripts/restart.sh` 
 
 ## What you get
 
-- **Prism View:** asset allocation, 11 sectors, world regions, a 3x3 style box, valuation and bonds, all compared with a benchmark (SPY, VTI or AGG).
+- **Prism View:** asset allocation, 11 sectors, world regions, a 3x3 style box calculated from holdings, valuation metrics, expense ratio and bonds, all compared with a benchmark (SPY, VTI or AGG).
 - **Stock Intersection:** your top 50 underlying stocks, each expandable into the funds it comes from. Child rows always sum exactly to the parent: all money math uses `decimal.js`, with no floating-point drift.
 - **Drift alerts:** set your own targets and caps (single stock, top 10, sector, asset class) and see what's breached. [How drift works →](docs/DRIFT.md)
 - **Optional AI chat:** ask "what is my top 10 stock concentration?" using a Groq or OpenRouter free-tier key. Hidden when no key is set.

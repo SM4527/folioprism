@@ -2,6 +2,49 @@
 
 [← Back to README](../README.md)
 
+## Running the stacks
+
+### Prerequisites
+
+- Docker with Compose. On Windows, run the scripts from Git Bash or WSL.
+- Node 24 and `npm ci`, only for the host scripts (fund and stock-facts refresh, screenshots) and development. The app itself runs on Node 24 inside the container.
+- Optional, for the AI chat: a `GROQ_API_KEY` (Groq free tier) and/or an `OPENROUTER_API_KEY` (OpenRouter free model).
+- Optional, for `scripts/refresh-funds.sh`: `OPENFIGI_API_KEY` and `SEC_USER_AGENT`.
+- Optional, for `npm run shots`: Playwright Chromium (`npx playwright install chromium`).
+
+### Run
+
+There are two independent stacks. Start with the sample stack; add the personal stack only when you want to enter real holdings.
+
+| | Sample stack (default) | Personal stack (optional) |
+|---|---|---|
+| Purpose | Try the app, develop, take screenshots | Your real holdings |
+| URL | http://127.0.0.1:8420 | http://127.0.0.1:8430 |
+| Scripts | `scripts/start.sh`, `stop.sh`, `restart.sh`, `logs.sh` | `scripts/personal-start.sh`, `personal-stop.sh`, `personal-restart.sh`, `personal-logs.sh` |
+| Compose file | `docker/docker-compose.yml` | `docker/compose.personal.yml` |
+| Starts with | Sample portfolio | Empty portfolio |
+| `data/local/` overlay | Off (`LOCAL_OVERLAY=off`) | On (`LOCAL_OVERLAY=on`) |
+| Banner | Yellow "Sample data" | Small blue "Personal" badge |
+| Database volume | `folioprism_pgdata` | `folioprism_personal_pgdata` |
+
+Create the shared network once before the first start: `docker network create prism` (other Prism apps, such as [SignalPrism](https://github.com/SM4527/signalprism), join it to read holdings). The start scripts create it if it is missing.
+
+```bash
+./scripts/start.sh                          # build + start, then open http://127.0.0.1:8420
+./scripts/logs.sh                           # tail app and db logs
+./scripts/stop.sh                           # holdings are kept in the folioprism_pgdata volume
+./scripts/restart.sh
+MARKET_DATA_MODE=mock ./scripts/restart.sh  # offline, curated market data
+```
+
+PostgreSQL is never exposed to the host. See [Setup (personal stack)](#setup-personal-stack) before entering real data.
+
+Docker files live in `docker/`. To run compose by hand from the project root, use `docker compose -f docker/docker-compose.yml ...`; the app container still gets the root `.env`.
+
+### Reset
+
+`./scripts/reset-db.sh` asks you to type `yes`, then wipes all holdings and re-seeds the sample portfolio.
+
 ## Configure
 
 Copy settings into `.env` in the project root (gitignored); [.env.example](../.env.example) lists them. The app container reads the root `.env`, whether started by `./scripts/start.sh` or by a manual compose run. Keys exported only in the shell are not passed in, with the exception of `MARKET_DATA_MODE` (see below).
