@@ -1,8 +1,8 @@
 # FolioPrism
 
+[![release](https://img.shields.io/github/v/release/SM4527/folioprism?color=orange)](https://github.com/SM4527/folioprism/releases)
 [![ci](https://img.shields.io/github/actions/workflow/status/SM4527/folioprism/ci.yml?branch=main&label=ci&logo=github)](https://github.com/SM4527/folioprism/actions/workflows/ci.yml)
 [![license](https://img.shields.io/github/license/SM4527/folioprism?label=license&color=yellow)](LICENSE)
-[![release](https://img.shields.io/github/v/release/SM4527/folioprism?color=orange)](https://github.com/SM4527/folioprism/releases)
 
 **Own VTI, QQQ and a target-date fund? Find out how much Apple you actually hold, and which funds it comes from.**
 
