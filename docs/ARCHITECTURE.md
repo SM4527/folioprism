@@ -22,10 +22,10 @@ Next.js 16 (App Router, React 19) and TypeScript 6 with Tailwind v4, shadcn/ui a
 | Web | Next.js 16 (App Router, Route Handlers, React 19), TypeScript strict |
 | UI | Tailwind CSS v4, shadcn/ui (Tabs, Table, Card, Button, Input, Select, Switch), Recharts (via shadcn Chart) |
 | ORM / DB | Prisma 7 (`prisma-client` generator, `@prisma/adapter-pg`, `prisma.config.ts`), PostgreSQL 16 |
-| Market data | `yahoo-finance2` v3 (`new YahooFinance()`), Google Finance HTML fallback (price only) |
+| Market data | `yahoo-finance2` v4 (`new YahooFinance()`), Google Finance HTML fallback (price only) |
 | Math | `decimal.js` and integer cents; `Intl.NumberFormat` for display |
 | Tests | Vitest |
-| Runtime | Docker Compose: `folioprism-app` (Node 22) and `folioprism-db` (postgres:16) |
+| Runtime | Docker Compose: `folioprism-app` (Node 24) and `folioprism-db` (postgres:16) |
 
 ### 1.2 Request flow
 ```

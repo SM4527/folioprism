@@ -27,7 +27,7 @@ There are two independent stacks. Start with the sample stack; add the personal 
 | Banner | Yellow "Sample data" | Small blue "Personal" badge |
 | Database volume | `folioprism_pgdata` | `folioprism_personal_pgdata` |
 
-Create the shared network once before the first start: `docker network create prism` (other Prism apps, such as [SignalPrism](https://github.com/SM4527/signalprism), join it to read holdings). The start scripts create it if it is missing.
+The start scripts create the shared `prism` network if it is missing (other Prism apps, such as [SignalPrism](https://github.com/SM4527/signalprism), join it to read holdings). To create it yourself: `docker network create prism`.
 
 ```bash
 ./scripts/start.sh                          # build + start, then open http://127.0.0.1:8420
