@@ -1,7 +1,7 @@
 # FolioPrism
 
 [![ci](https://img.shields.io/github/actions/workflow/status/SM4527/folioprism/ci.yml?branch=main&label=ci&logo=github)](https://github.com/SM4527/folioprism/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/SM4527/folioprism?color=yellow)](LICENSE)
+[![license](https://img.shields.io/github/license/SM4527/folioprism?label=license&color=yellow)](LICENSE)
 [![release](https://img.shields.io/github/v/release/SM4527/folioprism?color=orange)](https://github.com/SM4527/folioprism/releases)
 
 **Own VTI, QQQ and a target-date fund? Find out how much Apple you actually hold, and which funds it comes from.**
@@ -29,7 +29,7 @@ No internet, or Yahoo being flaky? `MARKET_DATA_MODE=mock ./scripts/restart.sh` 
 ## What you get
 
 - **Prism View:** asset allocation, 11 sectors, world regions, a 3x3 style box calculated from holdings, valuation metrics, expense ratio and bonds, all compared with a benchmark (SPY, VTI or AGG).
-- **Stock Intersection:** your top 50 underlying stocks, each expandable into the funds it comes from. Child rows always sum exactly to the parent: all money math uses `decimal.js`, with no floating-point drift.
+- **Stock Intersection:** your top 50 underlying stocks, each expandable into the funds it comes from. Child rows always sum exactly to the parent: all money math uses `decimal.js`, with no floating-point drift. Funds are unpacked from curated SEC N-PORT data, else Yahoo's top 10; a fund with no holdings data counts as "Other", and the coverage note shows how much of the portfolio was looked through ([details](docs/CONFIGURATION.md#data-sources-and-coverage)).
 - **Drift alerts:** set your own targets and caps (single stock, top 10, sector, asset class) and see what's breached. [How drift works →](docs/DRIFT.md)
 - **Optional AI chat:** ask "what is my top 10 stock concentration?" using a Groq or OpenRouter free-tier key. Hidden when no key is set.
 - **Local API:** read-only endpoints for other Prism apps. [API reference →](docs/API.md)
@@ -82,7 +82,7 @@ flowchart LR
 
 Fund holdings come from public SEC N-PORT filings and issuer files; prices come from unofficial Yahoo and Google Finance endpoints, falling back to cache and curated data instead of failing. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_PIPELINE.md](docs/DATA_PIPELINE.md).
 
-**Tech stack:** Next.js 16 (React 19), TypeScript 6, Tailwind v4, shadcn/ui, Recharts, Prisma 7 on PostgreSQL 16, yahoo-finance2, decimal.js, Vitest. Runs as two Docker containers.
+**Tech stack:** Next.js 16 (React 19), TypeScript 6, Tailwind v4, shadcn/ui, Recharts, Prisma 7 on PostgreSQL 16, `yahoo-finance2`, `decimal.js`, Vitest. Runs as two Docker containers.
 
 ## The Prism suite
 
