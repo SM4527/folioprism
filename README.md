@@ -111,6 +111,10 @@ A personal research tool, not investment advice. Market data comes from unoffici
 
 Designed by Sivanandam Manickavasagam and built with [Claude Code](https://claude.com/claude-code): Claude agents planned, wrote, tested and reviewed the code phase by phase from written specs, following the GSD workflow (research, phased plans, code review and verification for each phase).
 
+## Feedback
+
+Tried the sample stack or your own portfolio? [Open an issue](https://github.com/SM4527/folioprism/issues/new/choose) to report a bug, a fund whose holdings look wrong or missing, or a feature you'd like. Please leave out your own holdings and amounts; screenshots and logs from the sample stack are fine to paste.
+
 If FolioPrism is useful to you, a ⭐ helps others find it.
 
 ## License

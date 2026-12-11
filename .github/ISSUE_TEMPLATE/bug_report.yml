@@ -1,0 +1,71 @@
+name: Bug report
+description: Something in FolioPrism doesn't work as described, or fund data looks wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. If you can, reproduce it on the sample stack first: its portfolio is made up and safe to paste.
+        Security problems go through a private report instead (see SECURITY.md), not a public issue.
+  - type: input
+    id: version
+    attributes:
+      label: FolioPrism version
+      description: Release tag, or the commit (`git log --oneline -1`)
+      placeholder: "v1.5.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: stack
+    attributes:
+      label: Which stack?
+      options:
+        - Sample stack
+        - Sample stack in mock mode (MARKET_DATA_MODE=mock)
+        - Personal stack
+        - Running from source (npm run dev)
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS and Docker version
+      placeholder: "Windows 11 + WSL2 Ubuntu 24.04, Docker 28"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Prism View / exposure
+        - Top stocks
+        - Fund overlap
+        - Drift alerts
+        - Fund holdings data (missing, stale or wrong)
+        - Prices / market data
+        - Import (CSV or manual entry)
+        - AI chat
+        - API
+        - Setup / Docker
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: Steps to reproduce, what you saw, and what you expected. For a fund data problem, name the fund only if you're happy to share it.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error text
+      description: From `./scripts/logs.sh` or the browser console. Remove anything private.
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed my own holdings, amounts and anything else private from this issue (or it only shows the sample stack).
+          required: true
