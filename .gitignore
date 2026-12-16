@@ -48,3 +48,4 @@ refresh.log
 # Personal database dumps (never committed)
 /backups/
 .notes/
+*:Zone.Identifier
