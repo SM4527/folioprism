@@ -6,6 +6,7 @@ export COMPOSE_FILE=docker/compose.personal.yml
 if [ -f .env ]; then export COMPOSE_ENV_FILES=.env; fi
 
 docker network inspect prism >/dev/null 2>&1 || docker network create prism
+mkdir -p data/local  # gitignored, so missing on a fresh clone; the build needs it, empty is fine
 docker compose up -d --build
 for _ in $(seq 60); do
   if curl -fs http://localhost:8430/api/health > /dev/null; then

@@ -5,6 +5,10 @@
 - Follow-up: test that uploaded holdings change the style box (needs DB-backed test).
 - Read issuer .xlsx holdings files so SPY can use its daily full list (replaces --allow-older for SPY).
 
+## 1.6.0
+
+- Fixed: `./scripts/personal-start.sh` failed on a fresh clone with `failed to get build context local`, because the gitignored `data/local/` folder did not exist. The script now creates it, empty.
+
 ## 1.5.0
 
 - New `GET /api/exposure?ticker=A,B,C`: for up to 100 tickers, the total look-through percent of the portfolio, the direct percent, the percent via each fund, `inTop50`, the rank in the full look-through list and the share-class tickers merged into it, plus `asOf`, `priceTime` and `coveragePct`. It reaches stocks held through funds that fall outside the Top 50. Percentages only (4 decimals), no dollar amounts.
