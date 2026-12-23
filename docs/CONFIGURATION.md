@@ -129,4 +129,5 @@ On the Stock Intersection tab, the Fund holdings table under the coverage note h
 - **Fund missing or incomplete:** import the issuer's holdings CSV for that fund (see above), or run `./scripts/refresh-funds.sh`.
 - **Holdings without prices:** use dollar mode or the CSV import (`ticker,amount` or `ticker,shares`).
 - **No live data:** use `MARKET_DATA_MODE=mock ./scripts/restart.sh` (see [Data sources and coverage](#data-sources-and-coverage)).
+- **`failed to get build context local`** (personal stack, before 1.6.0): run `mkdir -p data/local`, then start again. The folder can stay empty.
 - **Stack won't start:** `./scripts/logs.sh` (or `personal-logs.sh`); the start scripts wait about two minutes for the health check.
