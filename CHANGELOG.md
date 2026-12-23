@@ -7,6 +7,7 @@
 
 ## 1.6.0
 
+- Dark mode: a button in the top bar switches between Light, Dark and System. Light stays the default and looks the same as before. The choice is saved in the browser, so there is no setting, database or API change.
 - Fixed: `./scripts/personal-start.sh` failed on a fresh clone with `failed to get build context local`, because the gitignored `data/local/` folder did not exist. The script now creates it, empty.
 
 ## 1.5.0

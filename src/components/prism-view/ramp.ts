@@ -7,16 +7,16 @@ export interface RampStep {
   ink: RampInk;
 }
 
-const mix = (pct: number) => `color-mix(in oklab, var(--primary) ${pct}%, var(--background))`;
+const mix = (pct: string) => `color-mix(in oklab, var(--primary) ${pct}, var(--background))`;
 
-/** The 5-step teal intensity ramp for ratio = value / max (04-UI-SPEC), e.g. 0.5 -> 36% teal. */
+/** The 5-step teal intensity ramp for ratio = value / max (04-UI-SPEC), e.g. 0.5 -> 36% teal. Step 4 is 60%, less in dark so its figure stays readable. */
 export function rampStep(ratio: number): RampStep {
   if (ratio <= 0) return { fill: null, ink: 'muted' };
-  if (ratio <= 0.2) return { fill: mix(8), ink: 'foreground' };
-  if (ratio <= 0.4) return { fill: mix(20), ink: 'foreground' };
-  if (ratio <= 0.6) return { fill: mix(36), ink: 'foreground' };
-  if (ratio <= 0.8) return { fill: mix(60), ink: 'foreground' };
-  return { fill: mix(100), ink: 'primary-foreground' };
+  if (ratio <= 0.2) return { fill: mix('8%'), ink: 'foreground' };
+  if (ratio <= 0.4) return { fill: mix('20%'), ink: 'foreground' };
+  if (ratio <= 0.6) return { fill: mix('36%'), ink: 'foreground' };
+  if (ratio <= 0.8) return { fill: mix('var(--ramp-4)'), ink: 'foreground' };
+  return { fill: mix('100%'), ink: 'primary-foreground' };
 }
 
 /** Index of the largest value (first on ties), or -1 when none is above zero. Drives the benchmark outline. */

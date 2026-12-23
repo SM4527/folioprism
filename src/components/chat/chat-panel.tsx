@@ -26,7 +26,7 @@ export function ChatToggle({ open, onToggle }: { open: boolean; onToggle: () => 
       data-chat="toggle"
       aria-expanded={open}
       onClick={onToggle}
-      className="text-[13px] text-white hover:bg-slate-800 hover:text-white aria-expanded:bg-slate-800 aria-expanded:text-white"
+      className="text-[13px] text-white hover:bg-slate-800 hover:text-white dark:hover:bg-slate-800 aria-expanded:bg-slate-800 aria-expanded:text-white"
     >
       <MessageSquare className="size-3.5 text-sky-400" aria-hidden />
       Ask AI

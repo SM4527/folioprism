@@ -12,7 +12,7 @@ const LINK =
   'text-foreground underline decoration-border underline-offset-2 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 const STALE_CHIP =
-  'ml-2 h-4 rounded-[4px] px-1 py-0 text-[11px] leading-4 font-normal border-amber-300 bg-amber-50 text-amber-800';
+  'ml-2 h-4 rounded-[4px] px-1 py-0 text-[11px] leading-4 font-normal border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300';
 
 interface FundActions {
   busy: FundBusy | null;

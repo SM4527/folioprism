@@ -13,7 +13,7 @@ describe('rampStep', () => {
     expect(rampStep(0.2)).toEqual({ fill: fill(8), ink: 'foreground' });
     expect(rampStep(0.3)).toEqual({ fill: fill(20), ink: 'foreground' });
     expect(rampStep(0.5)).toEqual({ fill: fill(36), ink: 'foreground' });
-    expect(rampStep(0.8)).toEqual({ fill: fill(60), ink: 'foreground' });
+    expect(rampStep(0.8)).toEqual({ fill: 'color-mix(in oklab, var(--primary) var(--ramp-4), var(--background))', ink: 'foreground' });
   });
 
   it('uses solid primary with white ink at the top step', () => {

@@ -230,7 +230,7 @@ export function TargetsPanel({ drift, onChanged }: { drift: DriftData | null; on
                   {r.type === 'asset_class' ? 'target' : 'cap'} {r.value}%, band {r.width}
                 </span>
                 {clamped(r.id) && (
-                  <span role="status" className="text-xs text-amber-700">
+                  <span role="status" className="text-xs text-amber-700 dark:text-amber-400">
                     Recovery margin is wider than half this band; {clamped(r.id)!.recoveryMargin} pp is used.
                   </span>
                 )}

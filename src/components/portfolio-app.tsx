@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { HoldingRow } from '@/lib/holdings';
 import { Header } from '@/components/header';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { HoldingsTable } from '@/components/holdings/holdings-table';
 import { Notice, type NoticeState } from '@/components/holdings/notice';
 import { BenchmarkSelect } from '@/components/holdings/benchmark-select';
@@ -163,6 +164,7 @@ export function PortfolioApp({ portfolio, initialHoldings, chatEnabled }: Portfo
             <BenchmarkSelect value={benchmark} onChange={changeBenchmark} />
             <CsvImport onImported={imported} onFailed={importFailed} />
             {chatEnabled && <ChatToggle open={chatOpen} onToggle={() => setChatOpen((o) => !o)} />}
+            <ThemeToggle />
           </>
         }
       />
