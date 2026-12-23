@@ -32,6 +32,7 @@ No internet, or Yahoo being flaky? `MARKET_DATA_MODE=mock ./scripts/restart.sh` 
 - **Stock Intersection:** your top 50 underlying stocks, each expandable into the funds it comes from. Child rows always sum exactly to the parent: all money math uses `decimal.js`, with no floating-point drift. Funds are unpacked from curated SEC N-PORT data, else Yahoo's top 10; a fund with no holdings data counts as "Other", and the coverage note shows how much of the portfolio was looked through ([details](docs/CONFIGURATION.md#data-sources-and-coverage)).
 - **Drift alerts:** set your own targets and caps (single stock, top 10, sector, asset class) and see what's breached. [How drift works →](docs/DRIFT.md)
 - **Optional AI chat:** ask "what is my top 10 stock concentration?" using a Groq or OpenRouter free-tier key. Hidden when no key is set.
+- **Light and dark mode:** switch between Light, Dark and System in the top bar.
 - **Local API:** read-only endpoints for other Prism apps. [API reference →](docs/API.md)
 
 <details>

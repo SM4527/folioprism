@@ -113,7 +113,7 @@ export function QuickAddRow({ autoFocus, onAdded, onFailed }: QuickAddRowProps) 
           />
         </TableCell>
         <TableCell colSpan={4} className="px-3 py-0 text-right">
-          <Button onClick={submit} disabled={pending} className="h-8 rounded-[5px] text-[13px] hover:bg-[#115E59]">
+          <Button onClick={submit} disabled={pending} className="h-8 rounded-[5px] text-[13px] hover:bg-[#115E59] dark:hover:bg-[#5EEAD4]">
             {pending ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />}
             Add holding
           </Button>

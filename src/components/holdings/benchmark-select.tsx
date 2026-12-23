@@ -16,7 +16,7 @@ export function BenchmarkSelect({ value, onChange }: BenchmarkSelectProps) {
         Benchmark
       </span>
       <Select value={value} onValueChange={(v) => v && onChange(v)}>
-        <SelectTrigger aria-labelledby="benchmark-label" className="h-8 w-28 border-transparent bg-card text-[13px] text-foreground">
+        <SelectTrigger aria-labelledby="benchmark-label" className="h-8 w-28 border-transparent bg-card text-[13px] text-foreground dark:bg-slate-700 dark:hover:bg-slate-600">
           <SelectValue className="font-mono" />
         </SelectTrigger>
         <SelectContent

@@ -17,7 +17,7 @@ export function Header({ name, controls }: HeaderProps) {
           <span className="h-4 w-px bg-slate-700" aria-hidden />
           <span className="text-[13px] text-slate-300">{name}</span>
         </div>
-        <div className="flex w-full items-center justify-end gap-2 lg:w-auto">{controls}</div>
+        <div className="flex w-full flex-wrap items-center justify-end gap-2 lg:w-auto">{controls}</div>
       </div>
     </header>
   );

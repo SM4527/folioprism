@@ -49,7 +49,7 @@ export function CsvImport({ onImported, onFailed }: CsvImportProps) {
         className="hidden"
         onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
       />
-      <Button variant="outline" className="text-[13px] text-foreground" disabled={busy} onClick={() => input.current?.click()}>
+      <Button variant="outline" className="text-[13px] text-foreground dark:bg-slate-700 dark:hover:bg-slate-600" disabled={busy} onClick={() => input.current?.click()}>
         <Upload className="size-3.5" aria-hidden />
         {busy ? 'Importing...' : 'Import CSV'}
       </Button>
