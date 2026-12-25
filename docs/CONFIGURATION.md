@@ -45,6 +45,23 @@ Docker files live in `docker/`. To run compose by hand from the project root, us
 
 `./scripts/reset-db.sh` asks you to type `yes`, then wipes all holdings and re-seeds the sample portfolio.
 
+### Quick start image
+
+To try the sample portfolio without cloning or building, use the published image (Intel/AMD and ARM). It needs only Docker with Compose.
+
+```bash
+curl -fsSL -o folioprism.yml https://raw.githubusercontent.com/SM4527/folioprism/main/docker/compose.quickstart.yml
+docker compose -f folioprism.yml up -d --wait
+```
+
+Then open http://127.0.0.1:8420.
+
+- Stop, keeping your holdings: `docker compose -f folioprism.yml down`
+- Update: `docker compose -f folioprism.yml pull`, then the `up` command again
+- Remove, **including all holdings**: `docker compose -f folioprism.yml down -v`
+
+In Windows PowerShell, type `curl.exe` instead of `curl`. It has its own project and database volume, so it never touches the other stacks. It uses port 8420, the same as the sample stack, so only one of the two can run at a time.
+
 ## Configure
 
 Copy settings into `.env` in the project root (gitignored); [.env.example](../.env.example) lists them. The app container reads the root `.env`, whether started by `./scripts/start.sh` or by a manual compose run. Keys exported only in the shell are not passed in, with the exception of `MARKET_DATA_MODE` (see below).
