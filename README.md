@@ -14,28 +14,22 @@ FolioPrism is a self-hosted portfolio look-through. Enter your stocks, ETFs and 
 
 ## Try it with sample data
 
-Needs Git and Docker with Compose. On Windows, run this in Git Bash or WSL.
+Needs [Docker](https://docs.docker.com/get-started/get-docker/). Works on Intel/AMD and ARM. Nothing to clone or build.
 
 ```bash
-git clone https://github.com/SM4527/folioprism.git
-cd folioprism
-./scripts/start.sh        # builds and starts the sample stack
+curl -fsSL -o folioprism.yml https://raw.githubusercontent.com/SM4527/folioprism/main/docker/compose.quickstart.yml
+docker compose -f folioprism.yml up -d --wait
 ```
 
-Open **http://127.0.0.1:8420**. A sample portfolio is already loaded. No account or API keys needed. The first start builds the app, which can take several minutes; later starts are much faster.
+In Windows PowerShell, type `curl.exe` instead of `curl`.
+
+Open **http://127.0.0.1:8420**. A sample portfolio is already loaded. No account or API keys needed.
 
 **What to look at first:** open the **Stock Intersection** tab and expand Apple to see which funds it comes from. Then add a fund you own and watch the totals change.
 
-No Bash? The same thing in PowerShell, from the repo folder:
+Stop it with `docker compose -f folioprism.yml down`. Updating and removing it: [Quick start image](docs/CONFIGURATION.md#quick-start-image).
 
-```powershell
-docker network create prism
-docker compose -f docker/docker-compose.yml up -d --build
-```
-
-Stop it with `./scripts/stop.sh` (or `docker compose -f docker/docker-compose.yml down`).
-
-No internet, or Yahoo being flaky? `MARKET_DATA_MODE=mock ./scripts/restart.sh` runs fully offline on curated data.
+Yahoo being flaky? Set the environment variable `MARKET_DATA_MODE=mock` before the `up` command to use only the bundled sample data.
 
 Useful? A ⭐ helps other people find it. Something broken or confusing? [Tell me](https://github.com/SM4527/folioprism/issues/new/choose).
 
@@ -69,13 +63,19 @@ Useful? A ⭐ helps other people find it. Something broken or confusing? [Tell m
 
 Real holdings go in a separate **personal stack** with its own containers and database, on http://127.0.0.1:8430. The sample stack is never touched.
 
+This part builds from source, so it needs Git as well as Docker. On Windows, use Git Bash or WSL. The first start can take several minutes.
+
 ```bash
+git clone https://github.com/SM4527/folioprism.git
+cd folioprism
 git config core.hooksPath .githooks   # once: pre-push guard that blocks private data
 ./scripts/personal-start.sh
 ./scripts/personal-backup.sh          # pg_dump to backups/ (gitignored)
 ```
 
 Add holdings by hand or import a CSV (`ticker,amount` or `ticker,shares`). Setup, `.env` settings and private fund data: [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+
+**Build the sample stack yourself:** from the same folder, `./scripts/start.sh` builds and starts it on http://127.0.0.1:8420, and `./scripts/stop.sh` stops it. Use this one to pair it with [SignalPrism](https://github.com/SM4527/signalprism) or to change the code. It shares port 8420 with the quick start above, so stop one before starting the other.
 
 ## Privacy
 
