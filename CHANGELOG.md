@@ -5,6 +5,11 @@
 - Follow-up: test that uploaded holdings change the style box (needs DB-backed test).
 - Read issuer .xlsx holdings files so SPY can use its daily full list (replaces --allow-older for SPY).
 
+## 1.6.1
+
+- Ready-made Docker images for Intel/AMD and ARM at `ghcr.io/sm4527/folioprism`, and `docker/compose.quickstart.yml` to try the sample portfolio without cloning or building. No change to the app itself.
+- Text files now check out with LF line endings on every system, so a Windows clone passes every test.
+
 ## 1.6.0
 
 - Dark mode: a button in the top bar switches between Light, Dark and System. Light stays the default and looks the same as before. The choice is saved in the browser, so there is no setting, database or API change.

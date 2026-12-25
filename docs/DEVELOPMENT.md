@@ -10,6 +10,12 @@ npm run privacy-scan   # same scan as the pre-push hook, on unpushed commits
 npx tsc --noEmit       # also run by CI, after npx prisma generate and npx next typegen
 ```
 
+## Docker images
+
+- `.github/workflows/image.yml` builds and tests the image on amd64 and arm64 for pull requests that touch Docker files, and also publishes it on a `v*` tag.
+- `.github/workflows/image-check.yml` is run by hand after a release to pull the public image without signing in and test it.
+- `scripts/smoke-image.sh <image>` starts the quick start stack from an image, checks the sample data, then removes the stack and its volume (for CI and Codespaces).
+
 ## Screenshots
 
 `npm run shots` regenerates `docs/screenshots/` from the sample stack on `127.0.0.1:8420` and never touches the personal stack. It fails if the "Sample data" banner is not visible before a capture. It needs:
