@@ -8,13 +8,13 @@
 
 FolioPrism is a self-hosted portfolio look-through. Enter your stocks, ETFs and mutual funds; it unpacks every fund into its underlying stocks, adds up the overlap, and shows your real exposure by stock, sector, region and style. Single user, no account, data stays on your machine.
 
-![Prism View of the sample portfolio](docs/demo.gif)
+![Apple is 11.30% of the sample portfolio: 6.23% held directly, the rest through QQQ, VTI and FXAIX](docs/screenshots/look-through.png)
 
-*Sample portfolio on the sample stack, not real holdings.*
+*Sample portfolio, not real holdings. It holds 6.23% in Apple directly, but 11.30% once QQQ, VTI and FXAIX are counted.*
 
-## Try it in 60 seconds
+## Try it with sample data
 
-Needs Docker with Compose (on Windows, use Git Bash or WSL).
+Needs Git and Docker with Compose. On Windows, run this in Git Bash or WSL.
 
 ```bash
 git clone https://github.com/SM4527/folioprism.git
@@ -22,9 +22,22 @@ cd folioprism
 ./scripts/start.sh        # builds and starts the sample stack
 ```
 
-Open **http://127.0.0.1:8420**. A sample portfolio is already loaded, so you can click around right away. No API keys needed.
+Open **http://127.0.0.1:8420**. A sample portfolio is already loaded. No account or API keys needed. The first start builds the app, which can take several minutes; later starts are much faster.
+
+**What to look at first:** open the **Stock Intersection** tab and expand Apple to see which funds it comes from. Then add a fund you own and watch the totals change.
+
+No Bash? The same thing in PowerShell, from the repo folder:
+
+```powershell
+docker network create prism
+docker compose -f docker/docker-compose.yml up -d --build
+```
+
+Stop it with `./scripts/stop.sh` (or `docker compose -f docker/docker-compose.yml down`).
 
 No internet, or Yahoo being flaky? `MARKET_DATA_MODE=mock ./scripts/restart.sh` runs fully offline on curated data.
+
+Useful? A ⭐ helps other people find it. Something broken or confusing? [Tell me](https://github.com/SM4527/folioprism/issues/new/choose).
 
 ## What you get
 
@@ -36,7 +49,9 @@ No internet, or Yahoo being flaky? `MARKET_DATA_MODE=mock ./scripts/restart.sh` 
 - **Local API:** read-only endpoints for other Prism apps. [API reference →](docs/API.md)
 
 <details>
-<summary>More screenshots</summary>
+<summary>Demo and more screenshots</summary>
+
+![Tour of the sample portfolio](docs/demo.gif)
 
 ![Stock Intersection: top 50 underlying stocks, expanded to show each fund's contribution](docs/screenshots/stock-intersection.png)
 
@@ -115,8 +130,6 @@ Designed by Sivanandam Manickavasagam and built with [Claude Code](https://claud
 ## Feedback
 
 Tried the sample stack or your own portfolio? [Open an issue](https://github.com/SM4527/folioprism/issues/new/choose) to report a bug, a fund whose holdings look wrong or missing, or a feature you'd like. Please leave out your own holdings and amounts; screenshots and logs from the sample stack are fine to paste.
-
-If FolioPrism is useful to you, a ⭐ helps others find it.
 
 ## License
 
